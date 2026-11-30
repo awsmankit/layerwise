@@ -228,6 +228,24 @@ function pretty(iso: string) {
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** Show text with any web address turned into a link, so the poster can open the page before posting. */
+function Linked({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        /^https?:\/\//.test(p) ? (
+          <a key={i} href={p} target="_blank" rel="noopener noreferrer">
+            {p}
+          </a>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
 export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buildDay: number }) {
   const [pools, setPools] = useState<Pools | null>(null);
   const [failed, setFailed] = useState(false);
@@ -387,7 +405,7 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
 
           <div className="sh-text">
             <h2>Caption</h2>
-            <pre className="sh-pre">{card.caption}</pre>
+            <pre className="sh-pre"><Linked text={card.caption} /></pre>
             <h2>Make it yours</h2>
             <p>Finish one of these in your own words and put it at the top of the caption. A post in your voice gets more replies than the card alone.</p>
             <ul>
@@ -398,7 +416,7 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
             {card.firstComment && (
               <>
                 <h2>First comment (the answer)</h2>
-                <pre className="sh-pre">{card.firstComment}</pre>
+                <pre className="sh-pre"><Linked text={card.firstComment} /></pre>
               </>
             )}
             <h2>Picture description</h2>
