@@ -30,7 +30,7 @@ export const QUESTIONS: { key: QKey; text: string }[] = [
   { key: 'water', text: 'Does it live in water?' },
   { key: 'fur', text: 'Does it have fur?' },
   { key: 'fly', text: 'Can it fly?' },
-  { key: 'big', text: 'Is it bigger than a grown-up?' },
+  { key: 'big', text: 'Is it bigger than a person?' },
   { key: 'bark', text: 'Does it bark?' },
 ];
 export const questionText = (q: QKey) => QUESTIONS.find((x) => x.key === q)?.text ?? q;

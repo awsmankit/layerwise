@@ -8,6 +8,20 @@ Versions follow [semantic versioning](https://semver.org/), read for a learning 
 - **Minor**: new lessons, labs, tools or features.
 - **Patch**: fixes and small corrections (wording, links, layout, accessibility).
 
+## [3.0.0] - 2026-11-30: A clear route from first steps to building agents
+
+The site is now for adults, from total beginner to engineer, and the home page is one numbered route: AI basics, first code, how models work, building with LLMs, building agents, then running AI in production, with specialist branches. Two new lessons take you from reading about agents to calling a real model and defending an agent from prompt injection.
+
+- A learning roadmap on the home page, a new "I build AI agents" path, sharper differences between paths, and a placement check that can suggest any path.
+- Topics grouped into Basics, How models work, Building with LLMs, Production and Responsible AI, in the order a learner meets them.
+- New lesson: call a model from Python, on your own computer with Ollama or with a paid key, including one real tool call.
+- New lesson: defending agents from prompt injection, with six published design patterns, CaMeL and the Rule of Two.
+- A fun fact of the day on the Daily card page (120 facts, each with a source), and an opt-in daily notification for the installed app, made on your device.
+- Lesson pages are about four times lighter, offline pages survive updates, certificates you earned stay earned, and the Python sandbox can no longer freeze the tab.
+- The teacher and school section is retired; lessons now use adult examples. Old /teach/ links go to Start.
+
+**At this release:** 192 lessons in 18 topics, 24 practice labs, 880 glossary terms.
+
 ## [2.18.0] - 2026-11-27: Quick interview questions, answered in plain words
 
 Every interview topic now opens with short, direct questions such as "What is a KV cache?" or "What is RAG?", answered in two to four plain sentences with an example. The longer scenario and system design questions follow, so a reader goes from the idea to the real case.
@@ -334,6 +348,7 @@ Animated AI engineering lessons, games and tools, covering AWS, Azure and Google
 
 **At this release:** 44 lessons in 12 topics, 0 practice labs, 79 glossary terms.
 
+[3.0.0]: https://github.com/awsmankit/layerwise/compare/v2.18.0...v3.0.0
 [2.18.0]: https://github.com/awsmankit/layerwise/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/awsmankit/layerwise/compare/v2.16.0...v2.17.0
 [2.16.0]: https://github.com/awsmankit/layerwise/compare/v2.15.0...v2.16.0

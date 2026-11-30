@@ -4,7 +4,7 @@ track: start
 level: basic
 order: 9
 summary: A chatbot only talks. An AI agent can also use tools, loop through think, act and look, and make mistakes with real effects. See why it needs limits and a person in charge.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Anthropic: Building effective agents"
     url: https://www.anthropic.com/engineering/building-effective-agents
@@ -41,7 +41,7 @@ More exactly, an agent is a program that uses an AI model to work towards a goal
 
 Here are two everyday examples:
 
-- A **homework planner** reads your timetable, sees a maths test on Friday, and adds revision slots to your calendar.
+- A **study planner** reads your timetable, sees an exam on Friday, and adds revision slots to your calendar.
 - A **travel helper** searches for trains, compares prices and puts the best choices in a list.
 
 ## The loop: think, act, look, repeat
@@ -96,7 +96,7 @@ If a step cannot be undone, or it affects other people, a person should say yes 
 
 An agent is a helper, not a boss. If an app offers to do things for you, ask three questions. What can it do? What will it ask me before it does? How do I stop it? If you cannot find the answers, be careful.
 
-<Deep title="Agents and workflows: the grown-up version">
+<Deep title="Agents and workflows: the technical version">
 
 Anthropic's engineers describe workflows as systems where models and tools follow "predefined code paths", and agents as systems where the model "dynamically" directs its own steps and tool use. They say agents are "typically just LLMs using tools based on environmental feedback in a loop". They also note that agents can cost more, that errors can build up over many steps, and they suggest testing in a sandbox, with stopping conditions and human checkpoints. For how builders connect tools to a model, read [Agents and tool use](../../rag-agents/agents-and-tool-use/).
 

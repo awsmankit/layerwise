@@ -3,10 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Root, EASE, useDone } from '../viz/shared';
 import { useStore, KEYS } from '../../lib/store';
 import { placement, recommend, score } from '../../data/placement';
-import { paths, pathIds, type PathId } from '../../data/paths';
+import { paths, pathIds, roadmap, type PathId } from '../../data/paths';
 import { withBase } from '../../lib/url';
 
 export type LessonInfo = Record<string, { title: string; href: string; level: string }>;
+
+// tabs and the check result list the paths in roadmap order, as the home page does
+const { order } = roadmap();
 
 const levelLabel = (l: string) => l.charAt(0).toUpperCase() + l.slice(1);
 
@@ -51,7 +54,7 @@ export default function PathPlanner({ lessons }: { lessons: LessonInfo }) {
 
   // otherwise show the path they saved, unless a card or link just chose another one
   useEffect(() => {
-    if (saved && !fromHash.current) setSel(saved);
+    if (saved && paths[saved] && !fromHash.current) setSel(saved);
   }, [saved]);
 
   const path = paths[sel];
@@ -96,7 +99,7 @@ export default function PathPlanner({ lessons }: { lessons: LessonInfo }) {
     <Root>
       <div className="pp" style={{ '--track': path.color, '--on-track': path.on } as React.CSSProperties}>
         <div className="pp-tabs" role="tablist" aria-label="Learning paths" data-stagger>
-          {pathIds.map((id) => {
+          {order.map((id) => {
             const p = paths[id];
             const on = id === sel;
             return (
@@ -244,10 +247,17 @@ export default function PathPlanner({ lessons }: { lessons: LessonInfo }) {
                   <p className="pp-score num">{correct} / {placement.length}</p>
                   <h3>We suggest: {paths[rec].title}</h3>
                   <p className="pp-result-text">{paths[rec].who} {paths[rec].promise}</p>
-                  <p className="pp-result-alt">
-                    Want the whole story from classical ML to today’s LLMs? The <a href="#student" onClick={() => showPath('student')}>machine learning to modern AI path</a> goes through it in order. Work on GPUs and cloud platforms? Try the{' '}
-                    <a href="#infra" onClick={() => showPath('infra')}>infrastructure path</a>.
-                  </p>
+                  <p className="pp-result-alt">Your score only measures what you know. If another path matches what you want to do, pick that one:</p>
+                  <ul className="pp-result-list">
+                    {order.map((id) => (
+                      <li key={id}>
+                        <button type="button" className={id === rec ? 'is-rec' : ''} onClick={() => showPath(id)}>
+                          <b>{paths[id].title}</b> <span>{paths[id].short}</span>
+                          {id === rec && <em>Suggested</em>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                   <div className="pp-actions">
                     <button type="button" className="btn" onClick={() => showPath(rec)}>
                       Show me this path

@@ -1,25 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Root, EASE, fmt } from './shared';
-
-// Llama-style shapes, approximate. Layers x KV heads x head dimension decide KV cache size.
-const models = {
-  '1B': { label: '1B class', params: 1.2, layers: 16, kvHeads: 8, headDim: 64 },
-  '8B': { label: '8B class', params: 8, layers: 32, kvHeads: 8, headDim: 128 },
-  '70B': { label: '70B class', params: 70, layers: 80, kvHeads: 8, headDim: 128 },
-  '400B': { label: '400B class', params: 405, layers: 126, kvHeads: 8, headDim: 128 },
-} as const;
+import { models, kvPrecisions } from '../../games/fitmodel';
 
 const precisions = {
   fp32: { label: 'FP32', bytes: 4 },
   bf16: { label: 'BF16 / FP16', bytes: 2 },
   int8: { label: 'INT8', bytes: 1 },
   int4: { label: 'INT4', bytes: 0.5 },
-} as const;
-
-const kvPrecisions = {
-  fp16: { label: 'FP16', bytes: 2 },
-  fp8: { label: 'FP8 / INT8', bytes: 1 },
 } as const;
 
 const devices = [
@@ -37,7 +25,7 @@ export default function ModelMemory({ initialModel = '8B' }: { initialModel?: ke
   const [users, setUsers] = useState(8);
 
   const m = models[model];
-  const weights = (m.params * precisions[prec].bytes); // billions of params x bytes = GB
+  const weights = (m.paramsB * precisions[prec].bytes); // billions of params x bytes = GB
   const kvPerToken = 2 * m.layers * m.kvHeads * m.headDim * kvPrecisions[kvPrec].bytes; // bytes
   const kv = (kvPerToken * ctx * users) / 1e9;
   const total = weights + kv;

@@ -10,7 +10,7 @@ const DRAW = { initial: { pathLength: 0 }, whileInView: { pathLength: 1 }, viewp
  */
 export default function TrustCheck({ simple = false }: { simple?: boolean }) {
   const t = simple
-    ? { what: 'a fact for homework', who: ['your teacher, your mark', 'or someone’s safety'], label: 'An AI answer gives a fact for your homework. Ask who finds out if it is wrong. If nothing much, use it as a draft. If your teacher, your mark or someone’s safety, look it up yourself: if you find it in a good source and it says the same, use it; if you cannot find it, treat it as invented.' }
+    ? { what: 'a fact for a report', who: ['your manager, your name', 'or someone’s safety'], label: 'An AI answer gives a fact for your report. Ask who finds out if it is wrong. If nothing much, use it as a draft. If your manager, your name or someone’s safety, look it up yourself: if you find it in a good source and it says the same, use it; if you cannot find it, treat it as invented.' }
     : { what: 'cites a court case', who: ['a customer, a patient', 'or a court'], label: 'An AI answer cites a court case. Ask who finds out if it is wrong. If nothing much, use it as a draft. If a customer, a patient or a court, look the case up yourself: if you find it and it says the same, use it; if you cannot find it, treat it as invented.' };
   return (
     <Root>

@@ -4,12 +4,14 @@ track: rag-agents
 level: intermediate
 order: 5
 summary: Where models come from, how they run locally and on servers, and how agents reach tools through function calling, MCP servers and skills. Know which layer each tool sits in, and what it is responsible for.
-updated: 2026-10-26
+updated: 2026-11-30
 sources:
   - label: "Model Context Protocol specification, 2026-07-28 revision"
     url: https://modelcontextprotocol.io/specification/2026-07-28
   - label: "Agent Skills specification"
     url: https://agentskills.io/specification
+  - label: "Donating Agent Skills to the Agentic AI Foundation (Anthropic, 22 October 2026)"
+    url: https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation
   - label: "vLLM: OpenAI-compatible server"
     url: https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/
   - label: "Hugging Face Hub documentation"
@@ -86,7 +88,7 @@ These are often confused, so keep them apart.
 
 - **Function calling** is a feature of the model API. You describe your functions, the model returns a structured call, and your code runs it. Nothing is stored outside your application. It is the basic building block.
 - **MCP (Model Context Protocol)** is an open protocol for connecting an application to tool and data servers. An MCP server exposes tools, resources and prompts over a standard interface, so any compatible client can use it. The latest revision of the specification is dated 2026-07-28 on the [official site](https://modelcontextprotocol.io/specification/2026-07-28), and it removed the old session handshake in favour of stateless requests.
-- **Agent Skills** are a folder with a `SKILL.md` file of instructions, plus optional scripts and reference files. The file starts with a name and a description. An agent reads the description for every installed skill, and loads the full instructions only when a task matches. The format is an open standard released in December 2025, documented at [agentskills.io](https://agentskills.io/specification).
+- **Agent Skills** are a folder with a `SKILL.md` file of instructions, plus optional scripts and reference files. The file starts with a name and a description. An agent reads the description for every installed skill, and loads the full instructions only when a task matches. The format is an open standard released in December 2025, documented at [agentskills.io](https://agentskills.io/specification). On 22 October 2026 Anthropic donated it to the Agentic AI Foundation, part of the Linux Foundation and also the home of MCP, where maintainers from several companies now look after it.
 
 A quick way to remember it: function calling is how the model asks, MCP is how a tool server is plugged in, and a skill is a set of instructions and scripts the agent can pick up when needed.
 

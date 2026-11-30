@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFeed, pick, plain, safeLink, windowDays } from './feed-lib.mjs';
+import { mostFailed, parseFeed, pick, plain, safeLink, windowDays } from './feed-lib.mjs';
 import { sources } from './feed-sources.mjs';
 
 const rss = `<rss><channel>
@@ -17,7 +17,9 @@ const src = (id) => sources.find((s) => s.id === id);
 describe('feed reading', () => {
   it('turns escaped and CDATA markup in a title into plain text', () => {
     expect(plain('<![CDATA[Bedrock &amp; AgentCore: new <b>agents</b>]]>')).toBe('Bedrock & AgentCore: new agents');
-    expect(plain('&lt;script&gt;alert(1)&lt;/script&gt; hi')).toBe('alert(1) hi');
+    expect(plain('Using the &amp;lt;canvas&amp;gt; element')).toBe('Using the &lt;canvas&gt; element');
+    expect(plain('Using the &lt;canvas&gt; element')).toBe('Using the <canvas> element');
+    expect(plain('bad &#99999999999; &#x110000; ok')).toBe('bad ok');
   });
 
   it('parses RSS items and Atom entries', () => {
@@ -60,5 +62,12 @@ describe('feed reading', () => {
 
   it('only allows https feed sources', () => {
     for (const s of sources) expect(s.url.startsWith('https://'), s.id).toBe(true);
+  });
+});
+
+describe('mostFailed', () => {
+  it('is true only when more than half the feeds failed', () => {
+    expect(mostFailed(3, 6)).toBe(false);
+    expect(mostFailed(4, 6)).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clipOutput, labCodeKey, nextLab, prevLab, summarise, tracebackTail, withLabDone } from './lab-progress';
+import { clipOutput, labCodeKey, outputCollector, nextLab, prevLab, summarise, tracebackTail, withLabDone } from './lab-progress';
 
 describe('lab progress helpers', () => {
   it('builds a key for each lab’s saved code', () => {
@@ -33,5 +33,15 @@ describe('lab progress helpers', () => {
     expect(clipOutput('a\nb', 5)).toBe('a\nb');
     expect(clipOutput('1\n2\n3\n4', 2)).toBe('1\n2\n… 2 more lines');
     expect(tracebackTail('l1\nl2\nl3\nl4', 2)).toBe('l3\nl4');
+  });
+
+  it('caps printed output at 100,000 characters with a note', () => {
+    const small = outputCollector();
+    small.push('a');
+    small.push('b');
+    expect(small.text()).toBe('a\nb');
+    const big = outputCollector();
+    for (let i = 0; i < 50_000; i++) big.push('xxxxxxxxx');
+    expect(big.text()).toBe('xxxxxxxxx\n'.repeat(10_000) + '\n(output cut at 100,000 characters)');
   });
 });

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ShareCard from '../components/ui/ShareCard.tsx';
+import DailyNotify from '../components/ui/DailyNotify.tsx';
 import '../styles/w6-share.css';
 import { dayIndexOf } from '../lib/daily-card';
 import { withBase } from '../lib/url';
@@ -23,6 +24,7 @@ const buildDay = dayIndexOf(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDat
       </p>
     </header>
     <ShareCard client:load siteUrl={siteUrl} buildDay={buildDay} />
+    <DailyNotify client:visible />
     <p class="sh-fine">
       Pictures link back to <a href={withBase('/')}>the site</a>. Lessons and questions are CC BY 4.0, so cards can be shared with credit.
     </p>

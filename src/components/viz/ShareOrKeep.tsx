@@ -7,7 +7,7 @@ const ORDER: Verdict[] = ['share', 'ask', 'keep'];
 
 /**
  * "Share or keep?": ten pretend messages, one card at a time. The learner
- * sorts each into fine to share, ask a grown-up, or keep private, and gets a
+ * sorts each into fine to share, ask someone you trust, or keep private, and gets a
  * kind reason either way. Everything is scripted and runs in the browser.
  */
 export default function ShareOrKeep() {
@@ -54,7 +54,7 @@ export default function ShareOrKeep() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.26, ease: EASE }}
               >
-                <figcaption>A pretend child types:</figcaption>
+                <figcaption>A pretend user types:</figcaption>
                 <blockquote>{message.text}</blockquote>
               </motion.figure>
             </AnimatePresence>
@@ -94,7 +94,7 @@ export default function ShareOrKeep() {
               You matched <b className="num">{correct}</b> of <b className="num">{total}</b>.
             </p>
             <p>
-              Some of these are judgement calls, and grown-ups sometimes disagree. The test that helps is the noticeboard: would you pin it on the school noticeboard for everyone to read? If not, keep it out of the chat. If you are unsure, ask.
+              Some of these are judgement calls, and people sometimes disagree. The test that helps is the noticeboard: would you pin it on the office noticeboard for everyone to read? If not, keep it out of the chat. If you are unsure, ask.
             </p>
             <ul className="rb-recap">
               {MESSAGES.map((m) => (

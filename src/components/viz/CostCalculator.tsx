@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Root, EASE, fmt } from './shared';
+import { costPerRequest as perRequest, monthlyCost } from '../../lib/cost';
 
 // Example price points per million tokens, for illustration only.
 const presets = {
@@ -21,13 +22,6 @@ type P = {
   batchDisc: number;
 };
 
-function perRequest(p: P) {
-  const input = (p.inTok / 1e6) * p.pIn * (1 - p.cacheShare * p.cacheDisc);
-  const output = (p.outTok / 1e6) * p.pOut;
-  const f = 1 - p.batchShare * p.batchDisc;
-  return { input: input * f, output: output * f, total: (input + output) * f };
-}
-
 export default function CostCalculator() {
   const [p, setP] = useState<P>({
     reqPerDay: 20000,
@@ -43,20 +37,20 @@ export default function CostCalculator() {
   const set = <K extends keyof P>(k: K, v: P[K]) => setP((s) => ({ ...s, [k]: v }));
 
   const base = perRequest(p);
-  const monthly = base.total * p.reqPerDay * 30;
+  const monthly = monthlyCost(base.total, p.reqPerDay);
   const daily = base.total * p.reqPerDay;
   const outShare = base.total > 0 ? base.output / base.total : 0;
 
   const scenarios = [
     { name: 'As configured', cost: base.total },
     { name: 'Trim output by 30%', cost: perRequest({ ...p, outTok: p.outTok * 0.7 }).total },
-    { name: 'Cache 80% of input', cost: perRequest({ ...p, cacheShare: 0.8 }).total },
-    { name: 'Move half to batch', cost: perRequest({ ...p, batchShare: 0.5 }).total },
+    { name: 'Cache 80% of input', cost: perRequest({ ...p, cacheShare: Math.max(p.cacheShare, 0.8) }).total },
+    { name: 'Move half to batch', cost: perRequest({ ...p, batchShare: Math.max(p.batchShare, 0.5) }).total },
     {
       name: 'Route 70% to small model',
       cost: 0.3 * base.total + 0.7 * perRequest({ ...p, pIn: presets.small.input, pOut: presets.small.output }).total,
     },
-  ];
+  ].filter((s, i) => i === 0 || s.cost < base.total);
   const max = Math.max(...scenarios.map((s) => s.cost), 1e-9);
 
   const num = (k: keyof P, label: string, step = 1, min = 0) => (
@@ -153,7 +147,7 @@ export default function CostCalculator() {
                   <motion.span className={i === 0 ? 'base' : ''} initial={false} animate={{ scaleX: s.cost / max }} transition={{ duration: 0.45, ease: EASE }} />
                 </span>
                 <span className="cc-bar-val num">
-                  {fmt.usd(s.cost * p.reqPerDay * 30)}
+                  {fmt.usd(monthlyCost(s.cost, p.reqPerDay))}
                   {i > 0 && saving > 0.0005 && <em>-{Math.round(saving * 100)}%</em>}
                 </span>
               </li>

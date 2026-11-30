@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Root } from './shared';
-
-const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
+import { runPython } from '../../lib/py-runner';
 
 /** Runnable examples. Each one does real arithmetic in the browser with Python. */
 const SNIPPETS: { title: string; code: string }[] = [
@@ -42,40 +41,22 @@ print(f"{len(pieces)} pieces for {len(text)} characters")
   },
 ];
 
-type Py = { runPythonAsync: (code: string) => Promise<unknown>; setStdout: (o: { batched: (s: string) => void }) => void };
-
 /**
- * Real Python, running in the page through Pyodide. The first run downloads the
- * Python runtime (about 10 MB), so nothing loads until the learner asks for it.
+ * Real Python, running off the page in the shared worker (src/lib/py-runner.ts), so a loop that
+ * never ends is stopped after 8 seconds. The first run downloads the Python runtime (about 10 MB),
+ * so nothing loads until the learner asks for it.
  */
 export default function PyPad() {
   const [index, setIndex] = useState(0);
   const [code, setCode] = useState(SNIPPETS[0].code);
   const [out, setOut] = useState('');
-  const [py, setPy] = useState<Py | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = async (): Promise<Py> => {
-    if (py) return py;
-    const mod = (await import(/* @vite-ignore */ `${PYODIDE}pyodide.mjs`)) as { loadPyodide: (o: { indexURL: string }) => Promise<Py> };
-    const runtime = await mod.loadPyodide({ indexURL: PYODIDE });
-    setPy(runtime);
-    return runtime;
-  };
+  const [phase, setPhase] = useState<'idle' | 'loading' | 'running'>('idle');
 
   const run = async () => {
-    setBusy(true);
-    try {
-      const runtime = await load();
-      const lines: string[] = [];
-      runtime.setStdout({ batched: (s: string) => lines.push(s) });
-      await runtime.runPythonAsync(code);
-      setOut(lines.join('\n') || '(no output)');
-    } catch (e) {
-      setOut(String(e));
-    } finally {
-      setBusy(false);
-    }
+    setPhase('loading');
+    const r = await runPython(code, setPhase);
+    setPhase('idle');
+    setOut(r.ok ? r.stdout || '(no output)' : [r.stdout, r.error].filter(Boolean).join('\n'));
   };
 
   const pick = (i: number) => {
@@ -100,8 +81,8 @@ export default function PyPad() {
           <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={9} spellCheck={false} />
         </label>
         <div className="cs-form">
-          <button type="button" className="btn" onClick={run} disabled={busy}>
-            {busy ? (py ? 'Running' : 'Loading Python') : 'Run'}
+          <button type="button" className="btn" onClick={run} disabled={phase !== 'idle'}>
+            {phase === 'running' ? 'Running' : phase === 'loading' ? 'Loading Python' : 'Run'}
           </button>
         </div>
         <pre className="cs-result" aria-live="polite">{out || 'Press Run. The first run loads Python (about 10 MB).'}</pre>

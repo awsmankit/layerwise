@@ -30,6 +30,13 @@ describe('pathCompletion', () => {
     expect(c.remaining).toEqual([newcomer[0]]);
   });
 
+  it('keeps a path with a certificate date complete after a lesson is added to it', () => {
+    const c = pathCompletion('newcomer', newcomer.slice(1), { newcomer: '2026-10-01' });
+    expect(c.complete).toBe(true);
+    expect(c.remaining).toEqual([newcomer[0]]);
+    expect(pathCompletion('newcomer', newcomer.slice(1), { infra: '2026-10-01' }).complete).toBe(false);
+  });
+
   it('every path has lessons and no repeated lesson', () => {
     for (const id of pathIds) {
       const keys = pathLessons(id);
@@ -63,6 +70,8 @@ describe('pathFromUrl', () => {
     expect(pathFromUrl('', '?builder')).toBe('builder');
     expect(pathFromUrl('#nope', '?path=also-nope')).toBeNull();
     expect(pathFromUrl('', '')).toBeNull();
+    expect(() => pathFromUrl('#100%', '')).not.toThrow();
+    expect(pathFromUrl('#100%', '?path=infra')).toBe('infra');
   });
 });
 

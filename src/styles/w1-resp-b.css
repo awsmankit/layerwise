@@ -101,16 +101,13 @@
   opacity: 1;
   box-shadow: var(--hard);
 }
-.rb-choice.rb-share,
-.rb-choice.rb-v-ok {
+.rb-choice.rb-share {
   background: var(--tint-mint);
 }
-.rb-choice.rb-ask,
-.rb-choice.rb-v-ask {
+.rb-choice.rb-ask {
   background: var(--tint-sun);
 }
-.rb-choice.rb-keep,
-.rb-choice.rb-v-not {
+.rb-choice.rb-keep {
   background: var(--tint-pink);
 }
 .rb-feedback {
@@ -182,153 +179,6 @@
 }
 .rb-tag.rb-keep {
   background: var(--tint-pink);
-}
-
-/* ---------- Okay or not okay ---------- */
-.rb-rulebar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.4rem;
-}
-.rb-rulebtn {
-  min-height: 44px;
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.9rem;
-  line-height: 1.2;
-  cursor: pointer;
-}
-.rb-rulebtn.is-on {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: var(--on-signal);
-}
-.rb-ruletext {
-  margin: 0.7rem 0 1rem;
-  padding: 0.6rem 0.8rem;
-  background: var(--tint-lilac);
-  border-radius: var(--r-sm);
-  font-size: 0.95rem;
-}
-.rb-scenarios {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 1.1rem;
-}
-.rb-scenario {
-  padding-top: 1rem;
-  border-top: 1px solid var(--line-soft);
-}
-.rb-scn-text {
-  margin: 0 0 0.6rem;
-  display: flex;
-  gap: 0.6rem;
-}
-.rb-scn-n {
-  flex: none;
-  width: 1.7rem;
-  height: 1.7rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  font-weight: 650;
-  font-size: 0.85rem;
-}
-.rb-choices-sm .rb-choice {
-  min-height: 44px;
-  font-size: 0.9rem;
-}
-.rb-total {
-  margin: 1.2rem 0 0;
-  padding: 0.6rem 0.8rem;
-  background: var(--tint-sky);
-  border-radius: var(--r-sm);
-  font-size: 0.95rem;
-}
-
-/* ---------- Prompt makeover ---------- */
-.rb-blocks {
-  border: 0;
-  margin: 0 0 1rem;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
-}
-.rb-block {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  min-height: 48px;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-.rb-block.is-on {
-  background: var(--tint-mint);
-  border-color: var(--ok);
-}
-.rb-block input {
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
-  flex: none;
-  accent-color: var(--signal);
-}
-.rb-block span {
-  display: grid;
-}
-.rb-block small {
-  color: var(--ink-2);
-  font-size: 0.85rem;
-}
-.rb-prompt,
-.rb-answer {
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  margin-bottom: 0.9rem;
-}
-.rb-prompt {
-  background: var(--tint-lilac);
-}
-.rb-answer {
-  background: var(--surface);
-}
-.rb-prompt-text {
-  margin: 0 0 0.6rem;
-  font-size: 1.05rem;
-  overflow-wrap: anywhere;
-}
-.rb-answer p:not(.rb-label) {
-  margin: 0 0 0.4rem;
-  max-width: 62ch;
-}
-.rb-meter {
-  display: flex;
-  gap: 4px;
-}
-.rb-meter span {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-}
-.rb-meter span.is-on {
-  background: var(--ok);
-  border-color: var(--ok);
-}
-.rb-changed {
-  margin: 0;
-  font-size: 0.95rem;
-  min-height: 1.5rem;
 }
 
 /* ---------- Agent loop ---------- */
@@ -449,9 +299,6 @@
 @media (max-width: 480px) {
   .rb-choices {
     grid-template-columns: 1fr;
-  }
-  .rb-rulebar {
-    grid-template-columns: repeat(2, 1fr);
   }
   .rb-cal {
     font-size: 0.8rem;

@@ -21,7 +21,7 @@ const SHORT: Record<QKey, string> = {
   water: 'Lives in water?',
   fur: 'Has fur?',
   fly: 'Can fly?',
-  big: 'Bigger than a grown-up?',
+  big: 'Bigger than a person?',
   bark: 'Barks?',
 };
 

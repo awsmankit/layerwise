@@ -49,10 +49,10 @@ export const pair = (name: Swatch) => ({ color: swatch[name], on: textOn(swatch[
 export const trackSwatch: Record<string, Swatch> = {
   start: 'yellow',
   foundations: 'turquoise',
-  maths: 'olive',
+  maths: 'red',
   llm: 'pink',
   'rag-agents': 'lime',
-  evals: 'red',
+  evals: 'wine',
   serving: 'navy',
   infra: 'forest',
   local: 'purple',
@@ -64,7 +64,7 @@ export const trackSwatch: Record<string, Swatch> = {
   ml: 'slate',
   'deep-learning': 'periwinkle',
   responsible: 'peach',
-  audio: 'wine',
+  audio: 'olive',
 };
 
 export const gameSwatch: Record<string, Swatch> = {

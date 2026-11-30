@@ -1,54 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
-import StackExplorer from '../components/viz/StackExplorer.tsx';
 import HeroDaily from '../components/viz/HeroDaily.tsx';
 import { dayIndexOf } from '../lib/daily-card';
 import ContinueCard from '../components/ui/ContinueCard.tsx';
 import DailyCard from '../components/ui/DailyCard.tsx';
-import GameBadge from '../components/games/GameBadge.tsx';
 import TrackIcon from '../components/ui/TrackIcon.astro';
 import { site } from '../site';
-import { latestRelease } from '../data/releases';
-import { tracks } from '../data/tracks';
-import { paths, pathIds } from '../data/paths';
+import { tracks, trackGroups } from '../data/tracks';
+import { paths, roadmap } from '../data/paths';
 import { games } from '../data/games';
 import { withBase } from '../lib/url';
 import { cardStyle } from '../lib/color';
-import { swatch, gameSwatch } from '../lib/palette';
-import { cases } from '../data/cases';
-import { watch } from '../data/watch';
-import { lessonVideos } from '../data/videos';
-import { labs, labById } from '../data/labs';
-import { libraries } from '../data/libraries';
+import { swatch } from '../lib/palette';
+import { labs } from '../data/labs';
 import { whatifs } from '../data/whatif';
-import { models } from '../data/models';
 import { getLessons, formatDate } from '../lib/content';
 import headlines from '../data/headlines.json';
 
 const lessons = await getLessons();
-const first = paths.newcomer.steps[0];
-const firstLesson = first.kind === 'lesson' ? first.key : 'start/what-is-ai-in-plain-english';
-const videoCount = new Set([...watch.map((w) => w.url), ...Object.values(lessonVideos).flat().map((v) => v.url)]).size;
 const latest = headlines.items.slice(0, 5);
-const featuredLabs = ['cosine-search', 'chunk-overlap', 'tool-loop'].map((id) => labById(id)).filter((l) => l !== undefined);
+
+const road = roadmap();
+const pathCard = (id: keyof typeof paths) => {
+  const p = paths[id];
+  const nl = p.steps.filter((x) => x.kind === 'lesson').length;
+  const ng = p.steps.length - nl;
+  return { ...p, href: withBase(`/start/#${id}`), count: `${nl} lessons${ng > 0 ? ` + ${ng} game${ng > 1 ? 's' : ''}` : ''}` };
+};
 
 const trackTiles = tracks.map((t) => ({ ...t, count: lessons.filter((l) => l.data.track === t.id).length }));
 
-const gameColors: Record<string, { c: string; icon: string }> = {
-  blueprint: { c: swatch[gameSwatch.blueprint], icon: 'blueprint' },
-  'cost-crunch': { c: swatch[gameSwatch['cost-crunch']], icon: 'crunch' },
-  'fit-the-model': { c: swatch[gameSwatch['fit-the-model']], icon: 'fit' },
-  'rack-and-stack': { c: swatch[gameSwatch['rack-and-stack']], icon: 'infra' },
-  'incident-room': { c: swatch[gameSwatch['incident-room']], icon: 'incident' },
-};
-
-const tools = [
-  { href: '/tools/cost/', title: 'Cost calculator', body: 'Monthly spend, and which lever saves most.', icon: 'cost', c: swatch.navy },
-  { href: '/tools/memory/', title: 'Model memory', body: 'Will this model fit on that device?', icon: 'fit', c: swatch.yellow },
-  { href: '/tools/gpu/', title: 'GPU explorer', body: 'Which GPUs hold it, and how fast.', icon: 'infra', c: swatch.magenta },
-  { href: '/tools/breakeven/', title: 'API or own GPUs?', body: 'Where renting GPUs starts to win.', icon: 'systems', c: swatch.lime },
-  { href: '/tools/latency/', title: 'Latency budget', body: 'Cloud or on-device, for your time limit.', icon: 'serving', c: swatch.purple },
-  { href: '/tools/sandbox/', title: 'Sandbox', body: 'Run tool commands and real Python.', icon: 'local', c: swatch.forest },
+const practise = [
+  { href: '/play/', title: 'Games', body: 'Make an engineer’s decisions and see what they cost.', icon: 'blueprint', c: swatch.pink, chip: `${games.length} games` },
+  { href: '/practice/', title: 'Code labs', body: 'Write code in your browser and see what passes.', icon: 'local', c: swatch.turquoise, chip: `${labs.length} labs` },
+  { href: '/tools/', title: 'Calculators', body: 'Cost, memory, GPUs and latency, with your own numbers.', icon: 'cost', c: swatch.yellow, chip: 'Your numbers' },
+  { href: '/whatif/', title: 'What if…?', body: 'Switch off one part of a system and watch what breaks.', icon: 'llm', c: swatch.periwinkle, chip: `${whatifs.length} experiments` },
 ];
 
 const now = new Date();
@@ -67,28 +53,10 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
         <div class="lp-hero-cta">
           <a class="btn" href={withBase('/start/')}>Find your starting point</a>
           <a class="btn quiet" href={withBase('/learn/')}>Browse lessons</a>
-          <a class="lp-newbie" href={withBase(`/learn/${firstLesson}/`)}>New to AI? Start with lesson 1 →</a>
-          <a class="lp-version" href={withBase('/changelog/')}>v{latestRelease.version}: {latestRelease.title}. What’s new →</a>
         </div>
       </div>
       <ContinueCard client:load />
       <HeroDaily client:load buildDay={buildDay} />
-    </div>
-  </section>
-
-  <section class="lp-section wrap lp-new" aria-labelledby="new-h">
-    <div class="lp-new-card">
-      <p class="lp-new-tag">What’s new · v{latestRelease.version} · {new Date(latestRelease.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
-      <h2 id="new-h">{latestRelease.title}</h2>
-      <p>{latestRelease.summary}</p>
-      {
-        latestRelease.tryIt && latestRelease.tryIt.length > 0 && (
-          <p class="lp-new-try">
-            {latestRelease.tryIt.map((l) => <a class="btn quiet" href={withBase(l.href)}>{l.label}</a>)}
-            <a class="lp-new-all" href={withBase('/changelog/')}>All versions →</a>
-          </p>
-        )
-      }
     </div>
   </section>
 
@@ -97,35 +65,55 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
   <section class="lp-section wrap" aria-labelledby="path-h">
     <div class="lp-head">
       <h2 id="path-h">Where do you start?</h2>
-      <p>Pick the one that sounds like you.</p>
+      <p>One route from first steps to production. Start at the step that sounds like you, or branch off to a specialism.</p>
     </div>
-    <div class="lp-grid lp-grid-3" data-stagger>
+    <ol class="lp-road">
       {
-        pathIds.map((id) => {
-          const p = paths[id];
-          const nl = p.steps.filter((x) => x.kind === 'lesson').length;
-          const ng = p.steps.length - nl;
+        road.main.map((id, n) => {
+          const p = pathCard(id);
+          const side = road.branches.filter((b) => b.at === n).map((b) => pathCard(b.id));
           return (
-            <a class="lp-card" data-reveal href={withBase(`/start/#${id}`)} style={cardStyle(p.color)}>
-              <span class="lp-plate"><TrackIcon name={p.icon} size={44} /></span>
-              <span class="lp-body">
-                <h3>{p.title}</h3>
-                <p>{p.short}</p>
-              </span>
-              <span class="lp-chip">{nl} lessons{ng > 0 ? ` + ${ng} game${ng > 1 ? 's' : ''}` : ''}</span>
-            </a>
+            <li class="lp-road-step">
+              <span class="lp-road-n" aria-hidden="true">{n + 1}</span>
+              <a class="lp-card lp-card-row" href={p.href} style={cardStyle(p.color)}>
+                <span class="lp-plate"><TrackIcon name={p.icon} size={36} /></span>
+                <span class="lp-body">
+                  <h3>{p.title}</h3>
+                  <p>{p.short}</p>
+                  <p class="lp-road-count">{p.count}</p>
+                </span>
+              </a>
+              {side.length > 0 && (
+                <div class="lp-road-side">
+                  <p class="lp-road-or">Or branch off here:</p>
+                  <ul>
+                    {side.map((b) => (
+                      <li>
+                        <a class="lp-card lp-card-row lp-road-branch" href={b.href} style={cardStyle(b.color)}>
+                          <span class="lp-plate"><TrackIcon name={b.icon} size={28} /></span>
+                          <span class="lp-body">
+                            <h3>{b.title}</h3>
+                            <p>{b.short}</p>
+                            <p class="lp-road-count">{b.count}</p>
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
           );
         })
       }
-      <a class="lp-card lp-card-quiet" data-reveal href={withBase('/start/#check')} style="--c:#FFFFFF;--fill:#FFFFFF;--on:#15123D">
-        <span class="lp-plate"><TrackIcon name="evals" size={44} /></span>
-        <span class="lp-body">
-          <h3>Not sure?</h3>
-          <p>Six questions, two minutes.</p>
-        </span>
-        <span class="lp-chip">Take the check</span>
-      </a>
-    </div>
+    </ol>
+    <a class="lp-card lp-card-row lp-card-quiet lp-road-check" href={withBase('/start/#check')} style="--c:#FFFFFF;--fill:#FFFFFF;--on:#15123D">
+      <span class="lp-plate"><TrackIcon name="evals" size={36} /></span>
+      <span class="lp-body">
+        <h3>Not sure where you fit?</h3>
+        <p>Take the check: six questions, two minutes.</p>
+      </span>
+    </a>
   </section>
 
   <section class="lp-section wrap" aria-labelledby="tracks-h">
@@ -133,81 +121,48 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
       <h2 id="tracks-h">Every lesson, by topic</h2>
       <p>{lessons.length} lessons in {tracks.length} topics.</p>
     </div>
-    <div class="lp-grid lp-grid-4" data-stagger>
-      {
-        trackTiles.map((t) => (
-          <a class="lp-card lp-card-row" data-reveal href={withBase(`/learn/${t.id}/`)} style={cardStyle(t.color)} title={t.blurb}>
-            <span class="lp-plate"><TrackIcon name={t.id} size={40} /></span>
-            <span class="lp-body">
-              <h3>{t.title}</h3>
-              <p>{t.count} {t.count === 1 ? 'lesson' : 'lessons'}</p>
-            </span>
-          </a>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="lp-section wrap" aria-labelledby="stack-h">
-    <div class="lp-head">
-      <h2 id="stack-h">The layers of an AI product</h2>
-      <p>From the app down to the hardware. Pick a layer.</p>
-    </div>
-    <StackExplorer client:load />
+    {
+      trackGroups.map((g) => (
+        <>
+          <h3 class="lp-group">{g}</h3>
+          <div class="lp-grid lp-grid-4" data-stagger>
+            {trackTiles
+              .filter((t) => t.group === g)
+              .map((t) => (
+                <a class="lp-card lp-card-row" data-reveal href={withBase(`/learn/${t.id}/`)} style={cardStyle(t.color)} title={t.blurb}>
+                  <span class="lp-plate"><TrackIcon name={t.id} size={40} /></span>
+                  <span class="lp-body">
+                    <h3>{t.title}</h3>
+                    <p>{t.count} {t.count === 1 ? 'lesson' : 'lessons'}</p>
+                  </span>
+                </a>
+              ))}
+          </div>
+        </>
+      ))
+    }
   </section>
 
   <section class="lp-tint lp-tint-pink" aria-labelledby="play-h">
     <div class="lp-section wrap">
       <div class="lp-head">
-        <h2 id="play-h">Practise with games</h2>
-        <p>Make an engineer's decisions and see what they cost.</p>
+        <h2 id="play-h">Practise</h2>
+        <p>Games, code labs, calculators and experiments. Nothing is uploaded.</p>
       </div>
-      <div class="lp-grid lp-grid-5" data-stagger>
+      <div class="lp-grid lp-grid-4" data-stagger>
         {
-          games.map((g) => {
-            const gc = gameColors[g.id];
-            return (
-              <a class="lp-card lp-card-col" data-reveal href={withBase(g.href)} style={cardStyle(gc.c)}>
-                <span class="lp-plate"><TrackIcon name={gc.icon} size={44} /></span>
-                <span class="lp-body">
-                  <h3>{g.title}</h3>
-                  <p>{g.tagline}</p>
-                </span>
-                <span class="lp-chip"><GameBadge client:load prefix={g.prefix} ids={g.levelIds} /></span>
-              </a>
-            );
-          })
+          practise.map((t) => (
+            <a class="lp-card lp-card-col" data-reveal href={withBase(t.href)} style={cardStyle(t.c)}>
+              <span class="lp-plate"><TrackIcon name={t.icon} size={44} /></span>
+              <span class="lp-body">
+                <h3>{t.title}</h3>
+                <p>{t.body}</p>
+              </span>
+              <span class="lp-chip">{t.chip}</span>
+            </a>
+          ))
         }
       </div>
-    </div>
-  </section>
-
-  <section class="lp-section wrap" aria-labelledby="lab-h">
-    <div class="lp-head">
-      <h2 id="lab-h">Write code, see what passes</h2>
-      <p>Short labs that run in your browser. Nothing is uploaded.</p>
-    </div>
-    <div class="lp-grid lp-grid-4" data-stagger>
-      {
-        featuredLabs.map((l, i) => (
-          <a class="lp-card lp-card-col" data-reveal href={withBase(`/practice/${l.id}/`)} style={cardStyle([swatch.turquoise, swatch.tangerine, swatch.purple][i])}>
-            <span class="lp-plate"><TrackIcon name="local" size={44} /></span>
-            <span class="lp-body">
-              <h3>{l.title}</h3>
-              <p>{l.goal.split('. ')[0].replace(/\.$/, '')}.</p>
-            </span>
-            <span class="lp-chip">{l.minutes} min, {l.level}</span>
-          </a>
-        ))
-      }
-      <a class="lp-card lp-card-col" data-reveal href={withBase('/practice/')} style={cardStyle(swatch.navy)}>
-        <span class="lp-plate"><TrackIcon name="systems" size={44} /></span>
-        <span class="lp-body">
-          <h3>All {labs.length} labs</h3>
-          <p>Plus projects to build and free places to practise.</p>
-        </span>
-        <span class="lp-chip">Practice</span>
-      </a>
     </div>
   </section>
 
@@ -240,85 +195,6 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
           <p>Search the questions, or filter by role and level.</p>
         </span>
         <span class="lp-chip">Interview</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="lp-tint lp-tint-mint" aria-labelledby="tools-h">
-    <div class="lp-section wrap">
-      <div class="lp-head">
-        <h2 id="tools-h">Calculators and a sandbox</h2>
-        <p>Your own numbers. Every default is a labelled example.</p>
-      </div>
-      <div class="lp-grid lp-grid-3" data-stagger>
-        {
-          tools.map((t) => (
-            <a class="lp-card lp-card-row" data-reveal href={withBase(t.href)} style={cardStyle(t.c)}>
-              <span class="lp-plate"><TrackIcon name={t.icon} size={40} /></span>
-              <span class="lp-body">
-                <h3>{t.title}</h3>
-                <p>{t.body}</p>
-              </span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="lp-section wrap" aria-labelledby="more-h">
-    <div class="lp-head">
-      <h2 id="more-h">Go further</h2>
-      <p>Learn from other people's work.</p>
-    </div>
-    <div class="lp-grid lp-grid-4" data-stagger>
-      <a class="lp-card" data-reveal href={withBase('/cases/')} style={cardStyle(swatch.turquoise)}>
-        <span class="lp-plate"><TrackIcon name="systems" size={44} /></span>
-        <span class="lp-body">
-          <h3>How big companies build it</h3>
-          <p>Engineering write-ups on RAG, agents, serving and evals.</p>
-        </span>
-        <span class="lp-chip">{cases.length} write-ups</span>
-      </a>
-      <a class="lp-card" data-reveal href={withBase('/libraries/')} style={cardStyle(swatch.navy)}>
-        <span class="lp-plate"><TrackIcon name="infra" size={44} /></span>
-        <span class="lp-body">
-          <h3>AI libraries map</h3>
-          <p>Agents, RAG, vector stores, evals and more, with status and licence.</p>
-        </span>
-        <span class="lp-chip">{libraries.length} libraries</span>
-      </a>
-      <a class="lp-card" data-reveal href={withBase('/whatif/')} style={cardStyle(swatch.periwinkle)}>
-        <span class="lp-plate"><TrackIcon name="llm" size={44} /></span>
-        <span class="lp-body">
-          <h3>What if…?</h3>
-          <p>Switch off the cache, the embeddings or the safety check and watch what breaks.</p>
-        </span>
-        <span class="lp-chip">{whatifs.length} experiments</span>
-      </a>
-      <a class="lp-card" data-reveal href={withBase('/models/')} style={cardStyle(swatch.mint)}>
-        <span class="lp-plate"><TrackIcon name="cost" size={44} /></span>
-        <span class="lp-body">
-          <h3>Model radar</h3>
-          <p>Dated, sourced facts on current models. No rankings.</p>
-        </span>
-        <span class="lp-chip">{models.length} models</span>
-      </a>
-      <a class="lp-card" data-reveal href={withBase('/watch/')} style={cardStyle(swatch.tangerine)}>
-        <span class="lp-plate"><TrackIcon name="llm" size={44} /></span>
-        <span class="lp-body">
-          <h3>Learning videos</h3>
-          <p>YouTube videos for every lesson, from well-known creators.</p>
-        </span>
-        <span class="lp-chip">{videoCount} videos and courses</span>
-      </a>
-      <a class="lp-card" data-reveal href={withBase('/teach/')} style={cardStyle(swatch.purple)}>
-        <span class="lp-plate"><TrackIcon name="start" size={44} /></span>
-        <span class="lp-body">
-          <h3>Teaching this?</h3>
-          <p>Course plans, handouts and printable lessons.</p>
-        </span>
-        <span class="lp-chip">For teachers</span>
       </a>
     </div>
   </section>

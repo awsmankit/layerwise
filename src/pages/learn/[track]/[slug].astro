@@ -8,7 +8,8 @@ import DepthToggle from '../../../components/ui/DepthToggle.astro';
 import ReadAloud from '../../../components/ui/ReadAloud.astro';
 import GlossaryTips from '../../../components/ui/GlossaryTips.astro';
 import Quiz from '../../../components/ui/Quiz.tsx';
-import PathNext from '../../../components/ui/PathNext.tsx';
+import PathNext, { lessonsAfter } from '../../../components/ui/PathNext.tsx';
+import { NOTIFY_CACHE } from '../../../lib/sw-logic.js';
 import TrackTree from '../../../components/viz/TrackTree.tsx';
 import { DoneButton } from '../../../components/viz/Progress.tsx';
 import { tracks, trackById, levels } from '../../../data/tracks';
@@ -196,7 +197,8 @@ const groups = tracks.map((t) => ({
             </>
           )
         }
-        <PathNext client:load current={key} lessons={lessonIndex} />
+        {/* idle, not visible: the server render is empty, so client:visible would have nothing to watch and never hydrate */}
+        <PathNext client:idle current={key} lessons={lessonsAfter(key, lessonIndex)} />
         <nav class="pager" aria-label="Previous and next lesson">
           {
             prev ? (
@@ -234,15 +236,30 @@ const groups = tracks.map((t) => ({
     }
   </div>
 
-  <GlossaryTips />
+  <GlossaryTips text={lesson.body ?? ''} />
 
-  <script is:inline define:vars={{ href: here, title: lesson.data.title }}>
+  <script is:inline define:vars={{ href: here, title: lesson.data.title, notifyCache: NOTIFY_CACHE, notifyKey: withBase('/__notify/continue'), url: withBase(here) }}>
     /* remember where the reader is, for "Continue where you left off" */
     try {
       localStorage.setItem('layerwise:last', JSON.stringify({ href: href, title: title }));
+      // same write as syncContinueForWorker in DailyNotify.tsx, so the notification names this lesson, not the one before
+      if (localStorage.getItem('layerwise:notify') === 'on' && 'caches' in window) {
+        caches.open(notifyCache).then(function (c) { return c.put(notifyKey, new Response(JSON.stringify({ title: title, url: url }))); }).catch(function () {});
+      }
     } catch (e) {}
   </script>
 
+  <script is:inline>
+    // wide tables and figures scroll sideways on phones; keyboard users need to be able to focus them to scroll
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        [].forEach.call(document.querySelectorAll('main *'), function (el) {
+          var s = getComputedStyle(el);
+          if (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth && !el.hasAttribute('tabindex')) el.tabIndex = 0;
+        });
+      }, 300);
+    });
+  </script>
   <script is:inline>
     (function () {
       var links = [].slice.call(document.querySelectorAll('[data-toc]'));

@@ -4,7 +4,7 @@ track: start
 level: basic
 order: 6.5
 summary: A computer cannot just look at a photo of a cat. See how it turns the picture into numbers, hunts for tiny patterns, adds them up into a shape, and draws a box around what it found. Then see how it gets fooled.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Stanford CS231n: Convolutional Neural Networks (patterns that slide over a picture)"
     url: https://cs231n.github.io/convolutional-networks/
@@ -110,7 +110,7 @@ That is why people check results that matter, especially for safety.
 - **Photo search.** Tools can label what is in your photos, such as "dog" or "beach", so you can search for them.
 - **Self-checkouts.** Some shops are trying cameras that spot loose fruit and vegetables and suggest them on the screen.
 
-<Deep title="For grown-ups: how this toy relates to real detectors">
+<Deep title="Going deeper: how this toy relates to real detectors">
 
 The detective uses hand-written rules: runs of three shaded squares as "parts", and a fixed list of parts for each shape. Real systems learn their patterns. A convolutional neural network slides small learned filters over the image, which is what the "small pattern-spotters" are. Early layers tend to respond to edges and colour patches, and later layers to larger structures, as shown in the Zeiler and Fergus visualisations. The deeper lesson on this is [How computers see](../../deep-learning/how-computers-see/).
 
@@ -124,6 +124,6 @@ The sticker result is from Eykholt et al. (2017), tested on their own road-sign 
 
 ## Want to go further?
 
-[How computers see](../../deep-learning/how-computers-see/) shows the sliding pattern-spotters with real numbers. It is written for older learners.
+[How computers see](../../deep-learning/how-computers-see/) shows the sliding pattern-spotters with real numbers. It goes deeper, with the maths.
 
 Next: [Computers that decide and plan](../computers-that-decide-and-plan/), where a computer makes choices with rules, questions and looking ahead.

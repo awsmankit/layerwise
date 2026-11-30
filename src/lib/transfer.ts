@@ -5,6 +5,7 @@
  */
 
 import { mergeReview } from './review';
+import { KEYS } from './store';
 
 export type Snapshot = Record<string, unknown>;
 
@@ -18,9 +19,24 @@ const toB64 = (bytes: Uint8Array) => {
 };
 const fromB64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const out = new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream));
-  return new Uint8Array(await out.arrayBuffer());
+/** A real restore link is a few kilobytes. These caps stop a crafted one from freezing the page. */
+export const MAX_CODE = 200_000;
+export const MAX_JSON = 2_000_000;
+
+/** Runs bytes through a (de)compression stream, giving up once the output passes `limit` bytes. */
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity): Promise<Uint8Array> {
+  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (let r = await reader.read(); !r.done; r = await reader.read()) {
+    size += r.value.length;
+    if (size > limit) {
+      void reader.cancel();
+      throw new Error('too big');
+    }
+    parts.push(r.value);
+  }
+  return new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer());
 }
 
 /** A compact code for a snapshot: gzip where the browser can, plain otherwise. */
@@ -32,14 +48,19 @@ export async function encodeSnapshot(data: Snapshot): Promise<string> {
 
 /** Reads a code back. Throws if it is not one of ours. */
 export async function decodeSnapshot(code: string): Promise<Snapshot> {
+  if (code.length > MAX_CODE) throw new Error('too long');
   const [kind, body] = [code.slice(0, 2), code.slice(2)];
   if (kind !== 'g.' && kind !== 'p.') throw new Error('unknown code');
   let bytes: Uint8Array = fromB64(body);
-  if (kind === 'g.') bytes = await pipe(bytes, new DecompressionStream('gzip'));
+  if (kind === 'g.') bytes = await pipe(bytes, new DecompressionStream('gzip'), MAX_JSON);
   const data = JSON.parse(new TextDecoder().decode(bytes));
   if (!data || typeof data !== 'object' || data.site !== 'Layerwise') throw new Error('not a Layerwise snapshot');
   return data as Snapshot;
 }
+
+const TRANSFER_KEYS = new Set<string>([...Object.values(KEYS), 'layerwise:interview']);
+/** The keys a progress snapshot carries; anything else in a restore link is ignored. */
+export const isTransferKey = (k: string) => TRANSFER_KEYS.has(k) || k.startsWith('layerwise:project:');
 
 const ratio = (q?: { score: number; total: number }) => (q && q.total ? q.score / q.total : -1);
 
@@ -50,7 +71,7 @@ const ratio = (q?: { score: number; total: number }) => (q && q.total ? q.score 
  */
 export function mergeSnapshots(local: Snapshot, incoming: Snapshot): Snapshot {
   const out: Snapshot = {};
-  const keys = new Set([...Object.keys(local), ...Object.keys(incoming)].filter((k) => k.startsWith('layerwise:')));
+  const keys = new Set([...Object.keys(local), ...Object.keys(incoming)].filter(isTransferKey));
   for (const k of keys) {
     const a = local[k] ?? null;
     const b = incoming[k] ?? null;

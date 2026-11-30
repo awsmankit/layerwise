@@ -1,6 +1,6 @@
 import { pair } from '../lib/palette';
 
-export type PathId = 'newcomer' | 'coder' | 'student' | 'builder' | 'practitioner' | 'device' | 'responsible' | 'infra';
+export type PathId = 'newcomer' | 'coder' | 'student' | 'builder' | 'agents' | 'practitioner' | 'device' | 'responsible' | 'infra';
 
 export type Step =
   | { kind: 'lesson'; key: string }
@@ -29,8 +29,8 @@ export const paths: Record<PathId, LearningPath> = {
   newcomer: {
     id: 'newcomer',
     title: 'I’m new to AI',
-    who: 'You have heard about AI and want to know how it works. No background needed, and simple enough for school students.',
-    short: 'No background needed',
+    who: 'You have heard about AI and want to know how it works. No background needed.',
+    short: 'AI explained, no maths or code',
     promise: 'Short lessons in simple words, no maths or code: how AI learns, how a chatbot reads and answers, how it sees and decides, and how to use it safely and honestly.',
     ...pair('yellow'),
     icon: 'start',
@@ -53,7 +53,6 @@ export const paths: Record<PathId, LearningPath> = {
       { kind: 'lesson', key: 'responsible/when-examples-are-unfair' },
       { kind: 'lesson', key: 'responsible/real-or-fake' },
       { kind: 'lesson', key: 'responsible/ai-and-your-private-life' },
-      { kind: 'lesson', key: 'responsible/ai-and-school' },
       { kind: 'lesson', key: 'start/ai-and-careers' },
     ],
     next: 'coder',
@@ -61,8 +60,8 @@ export const paths: Record<PathId, LearningPath> = {
   coder: {
     id: 'coder',
     title: 'I want to build my first model',
-    who: 'You are curious about the code behind AI. You have never programmed, or only a little, and want to run and change real examples in your browser.',
-    short: 'Python, then your first model',
+    who: 'You have never programmed, or only a little, and want to write Python and train a small model yourself, in your browser.',
+    short: 'First code, first model',
     promise: 'Python from scratch, a spam filter you train yourself, then regression, trees and a small neural network you can poke, with practice labs.',
     ...pair('mint'),
     icon: 'skills',
@@ -70,6 +69,7 @@ export const paths: Record<PathId, LearningPath> = {
     steps: [
       { kind: 'lesson', key: 'skills/python-first-steps' },
       { kind: 'lesson', key: 'skills/your-toolkit-notebooks-colab-and-git' },
+      { kind: 'lesson', key: 'skills/call-a-model-from-python' },
       { kind: 'lesson', key: 'skills/your-first-model' },
       { kind: 'lesson', key: 'skills/reading-an-ai-paper' },
       { kind: 'lesson', key: 'foundations/ml-to-ai-timeline' },
@@ -89,8 +89,8 @@ export const paths: Record<PathId, LearningPath> = {
   student: {
     id: 'student',
     title: 'From machine learning to modern AI',
-    who: 'You want the whole story in order: how classical machine learning works, how it led to deep learning and transformers, and how today’s large language models are trained.',
-    short: 'Classic ML to today’s LLMs',
+    who: 'You want to understand how models work inside, in order: classical machine learning, neural networks, then transformers and today’s large language models. Good for study and ML interviews.',
+    short: 'How models work, ML to LLMs',
     promise: 'How models learn, classical ML that is still asked about, neural networks and convolutions, tokens and attention, transformers, image generators, audio and models that see and hear.',
     ...pair('turquoise'),
     icon: 'foundations',
@@ -133,13 +133,14 @@ export const paths: Record<PathId, LearningPath> = {
   builder: {
     id: 'builder',
     title: 'I build with LLMs',
-    who: 'You can call a model API and want to build features that work reliably, from the first prompt to a designed system.',
-    short: 'Prompts, RAG, agents, design',
-    promise: 'Prompts and context, retrieval, agents and MCP, images and audio, evals and security, cost, and how to design the whole system.',
+    who: 'You can call a model API and want to ship a feature that works: good prompts, retrieval over your documents, tests, and a sound design.',
+    short: 'Prompts, RAG, evals, design',
+    promise: 'Prompts and context, retrieval, evals, a first tool call, security, images and audio, cost, and how to design the whole system. Agents come next, in their own path.',
     ...pair('pink'),
     icon: 'llm',
-    assumes: ['foundations/tokens-and-embeddings', 'foundations/attention-intuition'],
+    assumes: ['skills/python-first-steps', 'skills/your-toolkit-notebooks-colab-and-git', 'foundations/tokens-and-embeddings', 'foundations/attention-intuition'],
     steps: [
+      { kind: 'lesson', key: 'skills/call-a-model-from-python' },
       { kind: 'lesson', key: 'llm/prompting-and-structured-output' },
       { kind: 'lesson', key: 'llm/structured-output-in-depth' },
       { kind: 'lesson', key: 'llm/choosing-and-comparing-models' },
@@ -152,44 +153,62 @@ export const paths: Record<PathId, LearningPath> = {
       { kind: 'lesson', key: 'rag-agents/chunking-and-retrieval-quality' },
       { kind: 'lesson', key: 'rag-agents/query-understanding-for-rag' },
       { kind: 'lesson', key: 'rag-agents/graphrag-and-knowledge-graphs' },
-      { kind: 'lesson', key: 'rag-agents/agents-and-tool-use' },
-      { kind: 'lesson', key: 'rag-agents/designing-tools-for-agents' },
-      { kind: 'lesson', key: 'rag-agents/agent-memory-and-context-engineering' },
-      { kind: 'lesson', key: 'rag-agents/multi-agent-systems' },
-      { kind: 'lesson', key: 'rag-agents/choosing-an-agent-architecture' },
       { kind: 'lesson', key: 'evals/evals-101' },
       { kind: 'lesson', key: 'evals/building-an-eval-dataset' },
       { kind: 'lesson', key: 'evals/why-models-make-things-up' },
+      { kind: 'lesson', key: 'rag-agents/agents-and-tool-use' },
       { kind: 'lesson', key: 'llm/prompt-patterns-and-optimisation' },
       { kind: 'lesson', key: 'evals/llm-security' },
       { kind: 'lesson', key: 'evals/guardrails-in-practice' },
       { kind: 'lesson', key: 'evals/observability-for-llm-apps' },
-      { kind: 'lesson', key: 'rag-agents/the-tools-and-ecosystem' },
-      { kind: 'lesson', key: 'rag-agents/mcp-in-depth' },
       { kind: 'lesson', key: 'llm/ai-assisted-software-development' },
       { kind: 'lesson', key: 'foundations/multimodal-models' },
-      { kind: 'lesson', key: 'rag-agents/computer-use-and-browser-agents' },
-      { kind: 'lesson', key: 'rag-agents/text-to-sql-and-data-agents' },
       { kind: 'lesson', key: 'llm/reasoning-models' },
       { kind: 'lesson', key: 'cost/where-the-tokens-go' },
       { kind: 'lesson', key: 'serving/life-of-a-request' },
       { kind: 'lesson', key: 'systems/llm-app-system-design' },
       { kind: 'lesson', key: 'systems/ux-for-ai-features' },
-      { kind: 'lesson', key: 'systems/human-in-the-loop-design' },
       { kind: 'lesson', key: 'systems/rag-service-architecture' },
       { kind: 'lesson', key: 'systems/model-routing-and-fallbacks' },
-      { kind: 'lesson', key: 'rag-agents/langchain-and-langgraph' },
-      { kind: 'lesson', key: 'rag-agents/choosing-ai-libraries' },
       { kind: 'lesson', key: 'cloud/cloud-ai-service-map' },
       { kind: 'game', label: 'Incident Room', href: '/play/incident-room/', note: 'Debug what you just learned to build.' },
+    ],
+    next: 'agents',
+  },
+  agents: {
+    id: 'agents',
+    title: 'I build AI agents',
+    who: 'You have built LLM features and now want models that use tools, keep memory and act in steps, safely. Take it after the LLM path.',
+    short: 'Tools, MCP, memory, many agents',
+    promise: 'The agent loop, designing tools, memory, MCP, LangGraph, multi-agent systems, approval steps, and testing agents, with browser and data agents at the end.',
+    ...pair('lime'),
+    icon: 'rag-agents',
+    after: 'builder',
+    steps: [
+      { kind: 'lesson', key: 'start/what-is-an-ai-agent' },
+      { kind: 'lesson', key: 'rag-agents/designing-tools-for-agents' },
+      { kind: 'lesson', key: 'rag-agents/agent-memory-and-context-engineering' },
+      { kind: 'lesson', key: 'rag-agents/the-tools-and-ecosystem' },
+      { kind: 'lesson', key: 'rag-agents/mcp-in-depth' },
+      { kind: 'lesson', key: 'rag-agents/langchain-and-langgraph' },
+      { kind: 'lesson', key: 'rag-agents/choosing-ai-libraries' },
+      { kind: 'lesson', key: 'rag-agents/multi-agent-systems' },
+      { kind: 'lesson', key: 'rag-agents/choosing-an-agent-architecture' },
+      { kind: 'lesson', key: 'evals/defending-agents-from-prompt-injection' },
+      { kind: 'lesson', key: 'systems/human-in-the-loop-design' },
+      { kind: 'lesson', key: 'evals/llm-as-judge-pitfalls' },
+      { kind: 'lesson', key: 'evals/evaluating-agents' },
+      { kind: 'lesson', key: 'rag-agents/computer-use-and-browser-agents' },
+      { kind: 'lesson', key: 'rag-agents/text-to-sql-and-data-agents' },
+      { kind: 'game', label: 'Incident Room', href: '/play/incident-room/', note: 'Debug an agent that went wrong.' },
     ],
     next: 'practitioner',
   },
   practitioner: {
     id: 'practitioner',
     title: 'I run AI in production',
-    who: 'You own systems that serve real traffic and care about cost, latency, quality and failure modes.',
-    short: 'Serving, cost, failure modes',
+    who: 'You own the model side of a live system: fine-tuning, fast serving, evals at scale, monitoring and cost.',
+    short: 'Tune, serve and monitor models',
     promise: 'Serving internals, quantization and fine-tuning, advanced evals and LLMOps, cost, self-hosting, AWS, Azure and Google side by side, and the edge.',
     ...pair('navy'),
     icon: 'systems',
@@ -273,7 +292,7 @@ export const paths: Record<PathId, LearningPath> = {
   responsible: {
     id: 'responsible',
     title: 'I want to use and build AI responsibly',
-    who: 'You use AI, teach it or build with it, and want to handle bias, privacy, fake media, safety, energy, regulation and fairness properly.',
+    who: 'You use AI or build with it, and want to handle bias, privacy, fake media, safety, energy and regulation properly.',
     short: 'Bias, privacy, safety, rules',
     promise: 'From the basics of bias, fakes and privacy to fairness metrics, differential privacy, alignment, explainability, oversight, copyright, energy, medical AI and the rules in different countries.',
     ...pair('peach'),
@@ -283,7 +302,6 @@ export const paths: Record<PathId, LearningPath> = {
       { kind: 'lesson', key: 'responsible/when-examples-are-unfair' },
       { kind: 'lesson', key: 'responsible/real-or-fake' },
       { kind: 'lesson', key: 'responsible/ai-and-your-private-life' },
-      { kind: 'lesson', key: 'responsible/ai-and-school' },
       { kind: 'lesson', key: 'responsible/energy-and-water-of-ai' },
       { kind: 'lesson', key: 'responsible/ai-for-accessibility' },
       { kind: 'lesson', key: 'responsible/ai-and-work' },
@@ -301,8 +319,8 @@ export const paths: Record<PathId, LearningPath> = {
   infra: {
     id: 'infra',
     title: 'I run GPUs and the platform',
-    who: 'You provision, scale or pay for the hardware and cloud services behind AI workloads, on AWS, Azure or Google Cloud.',
-    short: 'GPUs, clusters, cloud',
+    who: 'You own the hardware side: GPUs, clusters, Kubernetes, quotas and the cloud bill, on AWS, Azure or Google Cloud.',
+    short: 'GPUs, clusters, capacity',
     promise: 'GPU hardware, instances, clusters, Kubernetes, capacity and the cloud services around them.',
     ...pair('forest'),
     icon: 'infra',
@@ -337,3 +355,25 @@ export const paths: Record<PathId, LearningPath> = {
 };
 
 export const pathIds = Object.keys(paths) as PathId[];
+
+const lessonsOf = (id: PathId) => paths[id].steps.flatMap((s) => (s.kind === 'lesson' ? [s.key] : []));
+
+/**
+ * The roadmap, derived from the data: the main line follows `next` from the one path no other
+ * path leads to. Every other path is a branch off the first main step that covers what it assumes.
+ */
+export function roadmap() {
+  const targets = new Set(pathIds.map((id) => paths[id].next));
+  const main: PathId[] = [];
+  for (let id = pathIds.find((p) => paths[p].next && !targets.has(p)); id && !main.includes(id); id = paths[id].next) main.push(id);
+  const known: Set<string>[] = [];
+  for (const id of main) known.push(new Set([...(known.at(-1) ?? []), ...lessonsOf(id)]));
+  const branches = pathIds
+    .filter((id) => !main.includes(id))
+    .map((id) => {
+      const need = [...(paths[id].assumes ?? []), ...(paths[id].after ? lessonsOf(paths[id].after!) : [])];
+      return { id, at: known.findIndex((k) => need.every((key) => k.has(key))) };
+    })
+    .sort((a, b) => a.at - b.at);
+  return { main, branches, order: [...main, ...branches.map((b) => b.id)] };
+}

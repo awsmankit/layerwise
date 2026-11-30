@@ -13,21 +13,25 @@
  *                         whatever a page fetches is stored as it is fetched, and when a page is stored the
  *                         island scripts it names (and what they import) are fetched too, so a visited
  *                         lesson works offline even for parts the learner never scrolled to.
- *   Data                  /search.json and /rss.xml: network first with a timeout, one stored copy each,
+ *   Data                  /search.json, /rss.xml and /share-data.json: network first with a timeout, one stored copy each,
  *                         used when the network is down.
  *   Never stored          other origins (the Python runtime comes from a CDN and is left to the browser),
  *                         anything that is not GET, range requests, this worker and the manifest.
  *   Install               stores the home page, /start/, /learn/ and the offline page (the offline page
  *                         and the home page must succeed), then the styles, scripts and Latin fonts they use.
- *   Versioning            cache names include the site release, so each release deletes the caches of the
- *                         last one when it activates.
+ *   Versioning            cache names do not include the release, so saved pages survive an update. VERSION
+ *                         only changes the worker's bytes so the browser installs the new one. Activation
+ *                         deletes any other 'layerwise-' cache (the per-release ones older releases made).
  *   Limits                a maximum number of entries per cache (oldest stored goes first; the four install
  *                         pages stay), and if the origin uses more than 150 MB a quarter of each cache goes.
  *                         Nothing is prefetched when the browser asks to save data.
  *   Dev (DEV is true)     every same-origin request is network first, so hot reload is never stale.
+ *   Daily notification    opt-in, installed app on Chromium only. A periodic sync ('daily-card') fetches
+ *                         /fun-facts.json (stored copy if offline), shows at most one notification per local
+ *                         day, with "Continue: <lesson>" if a page stored one. All of it in the 'lw-notify' cache.
  */
 // ---- code ----
-const NAMES = cacheNames(VERSION);
+const NAMES = cacheNames();
 const ORIGIN = self.location.origin;
 const SHELL = shellPages(BASE);
 const OFFLINE_PATH = BASE + 'offline/';
@@ -161,7 +165,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
-      await Promise.all(staleCacheNames(names, VERSION).map((n) => caches.delete(n)));
+      await Promise.all(staleCacheNames(names).map((n) => caches.delete(n)));
       await self.clients.claim();
     })(),
   );
@@ -276,4 +280,53 @@ self.addEventListener('fetch', (event) => {
   if (kind === 'skip') return;
   const handler = { page: pageResponse, data: dataResponse, asset: assetResponse, dev: devResponse }[kind];
   event.respondWith(handler(event));
+});
+
+/* ---------- daily notification (opt-in from the Daily card page; nothing leaves the device) ---------- */
+
+const NOTIFY = notifyKeys(ORIGIN, BASE);
+
+async function readJson(cache, key) {
+  try {
+    const res = await cache.match(key);
+    return res ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function dailyNotification() {
+  const cache = await caches.open(NOTIFY_CACHE);
+  const today = localIso(new Date());
+  if (!shouldNotify(await readJson(cache, NOTIFY.shown), today)) return;
+  let facts = null;
+  try {
+    const res = await timeout(fetch(NOTIFY.facts, { cache: 'no-cache' }), TIMEOUT_MS);
+    if (res.ok) {
+      await safePut(cache, NOTIFY.facts, res.clone());
+      facts = await res.json();
+    }
+  } catch {
+    /* offline: the stored copy below */
+  }
+  if (!facts) facts = await readJson(cache, NOTIFY.facts);
+  const n = notificationFor(pickFact(facts, today), await readJson(cache, NOTIFY.cont), BASE);
+  await self.registration.showNotification(n.title, n.options);
+  await safePut(cache, NOTIFY.shown, new Response(JSON.stringify(today)));
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === NOTIFY_TAG) event.waitUntil(dailyNotification().catch(() => {}));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = ORIGIN + clickTarget(event.action, event.notification.data, BASE);
+  event.waitUntil(
+    (async () => {
+      const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((c) => pathKey(c.url) === url);
+      if (open) return open.focus();
+      return self.clients.openWindow(url);
+    })(),
+  );
 });

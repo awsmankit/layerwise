@@ -49,7 +49,7 @@ function Picture({ art, alt }: { art: Art; alt: string }) {
           <path d="M92 130 C108 140 132 140 148 130" className="ra-stroke" />
         </g>
       )}
-      {art === 'school' && (
+      {art === 'sports' && (
         <g>
           <rect width="240" height="150" className="ra-sky" />
           <rect y="70" width="240" height="80" className="ra-grass" />
@@ -146,8 +146,8 @@ export default function SourceDetective() {
           <ol className="ra-routine">
             <li><b>Pause.</b> Do not share while you feel the rush.</li>
             <li><b>Check.</b> Who made it, and what do other trusted places say?</li>
-            <li><b>Ask.</b> Tell a trusted adult if it is about money, danger or someone you know.</li>
-            <li><b>Report.</b> Use the report button, or tell an adult, if it is a scam or hurts someone.</li>
+            <li><b>Ask.</b> Tell someone you trust if it is about money, danger or someone you know.</li>
+            <li><b>Report.</b> Use the report button, or tell someone you trust, if it is a scam or hurts someone.</li>
           </ol>
           <div className="rl-buttons ra-actions">
             <button type="button" className="btn quiet" onClick={again}>Play again</button>
@@ -233,7 +233,7 @@ export default function SourceDetective() {
           )}
         </div>
 
-        <p className="viz-cap">Every scene is made up. No real person, school, shop, website or news story is used.</p>
+        <p className="viz-cap">Every scene is made up. No real person, company, shop, website or news story is used.</p>
       </div>
     </Root>
   );

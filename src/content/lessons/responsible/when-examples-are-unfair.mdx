@@ -4,7 +4,7 @@ track: responsible
 level: basic
 order: 1
 summary: A computer copies the examples it is given. Find out how lopsided examples make AI work better for some people than others, how to check for it with a Bias Detective game, and what helps.
-updated: 2026-11-01
+updated: 2026-11-30
 sources:
   - label: "Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification (Buolamwini and Gebru, 2018)"
     url: https://proceedings.mlr.press/v81/buolamwini18a.html
@@ -20,8 +20,6 @@ sources:
     url: https://arxiv.org/abs/1609.05807
   - label: "Google Machine Learning Crash Course: Fairness"
     url: https://developers.google.com/machine-learning/crash-course/fairness
-  - label: "AI4K12 Big Idea 5: Societal Impact"
-    url: https://ai4k12.org/big-idea-5-societal-impact/
 ---
 
 import BiasDetective from '../../../components/viz/BiasDetective.tsx';
@@ -73,11 +71,11 @@ Three questions help with any AI that decides about people. Who is in the exampl
 
 - **More varied examples.** Add the kinds that were missing, as you did with the pencil cards.
 - **Testing on everyone.** Test each group separately, before the system is used.
-- **People in the loop.** For choices about jobs, school or health, a person should check the result. People also need a way to say "this looks wrong".
+- **People in the loop.** For choices about jobs, education or health, a person should check the result. People also need a way to say "this looks wrong".
 
 Bias can be reduced, and finding it is the first step. In a 2019 US government test of face-recognition programs, the most accurate ones had smaller differences between groups.
 
-<Deep title="For grown-ups: what 'fair' can mean, and where bias enters">
+<Deep title="Going deeper: what 'fair' can mean, and where bias enters">
 
 Bias can enter through **sampling** (who is in the data), **labels** (human decisions or historical outcomes used as ground truth), **proxies** (a postcode standing in for a protected trait), **measurement** (the target is not what we care about) and **feedback loops** (a system's output changes the data it later learns from). Google's machine learning course lists these under named types of bias and recommends auditing training data and evaluating predictions for bias before production.
 

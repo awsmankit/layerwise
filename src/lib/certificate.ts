@@ -1,5 +1,6 @@
 import { paths, pathIds, type PathId } from '../data/paths';
 import { readStore, writeStore, KEYS } from './store';
+import { dayKey } from './review';
 
 /**
  * Path completion certificates. Pure helpers, kept apart from the React islands so they
@@ -27,11 +28,12 @@ export function pathLessons(pathId: PathId): string[] {
   return [...new Set(keys)];
 }
 
-export function pathCompletion(pathId: PathId, doneKeys: readonly string[]): Completion {
+/** With `dates`, a path that already has a certificate date stays complete when a lesson is added to it later. */
+export function pathCompletion(pathId: PathId, doneKeys: readonly string[], dates?: CertDates): Completion {
   const lessons = pathLessons(pathId);
   const done = new Set(doneKeys);
   const remaining = lessons.filter((k) => !done.has(k));
-  return { done: lessons.length - remaining.length, total: lessons.length, complete: lessons.length > 0 && remaining.length === 0, remaining };
+  return { done: lessons.length - remaining.length, total: lessons.length, complete: (lessons.length > 0 && remaining.length === 0) || !!dates?.[pathId], remaining };
 }
 
 /**
@@ -46,19 +48,13 @@ export function averageQuizScore(lessonKeys: readonly string[], quiz: QuizBest):
 
 /** The path named in a URL's hash or query: "#newcomer", "?path=newcomer" or "?newcomer". */
 export function pathFromUrl(hash: string, search: string): PathId | null {
-  const h = decodeURIComponent(hash.replace(/^#/, '')).trim();
+  const h = hash.replace(/^#/, '').trim(); // path ids are plain ASCII, and decoding would throw on a stray %
   if (isPathId(h)) return h;
   const q = new URLSearchParams(search);
   const p = q.get('path') ?? q.get('p');
   if (p && isPathId(p)) return p;
   for (const k of q.keys()) if (isPathId(k)) return k;
   return null;
-}
-
-/** YYYY-MM-DD in the learner's own time zone. */
-export function isoDay(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** "29 October 2026" for a YYYY-MM-DD day. */
@@ -85,7 +81,7 @@ export function withCompletionDates(dates: CertDates, doneKeys: readonly string[
 /** Records completion dates in the browser. Called whenever the done list changes. */
 export function stampCompletions(doneKeys: readonly string[]): void {
   const dates = readStore<CertDates>(KEYS.certs, {});
-  const next = withCompletionDates(dates && typeof dates === 'object' ? dates : {}, doneKeys, isoDay(new Date()));
+  const next = withCompletionDates(dates && typeof dates === 'object' ? dates : {}, doneKeys, dayKey(new Date()));
   if (next !== dates) writeStore(KEYS.certs, next);
 }
 

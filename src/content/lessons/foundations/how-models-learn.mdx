@@ -4,7 +4,7 @@ track: foundations
 level: basic
 order: 2
 summary: What training actually does to a model's numbers, worked through by hand on three points, with the ideas that carry over to the largest models.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Adam: A Method for Stochastic Optimization (Kingma and Ba, 2014)"
     url: https://arxiv.org/abs/1412.6980
@@ -72,7 +72,7 @@ Nobody told the model the rule. It found w = 2 and b = 1 by repeatedly stepping 
 
 ## Backpropagation: which dials to nudge, and by how much
 
-**Imagine this:** a group project gets a bad mark, and the teacher asks who is to blame. Each person's share depends on how their part fed into the next person's part. That blame-sharing is the idea here, though a network shares it with exact arithmetic, not opinion. In a big network, a dial in the first layer reaches the output only by passing through every layer after it. So who is to blame for a wrong answer? **Backpropagation** is the bookkeeping method that works this out, for every dial at once. It starts at the loss and works backwards through the layers, passing blame along. The result is the gradient for every parameter, computed in roughly the same time as a couple of forward passes (a forward pass is one run from input to output). Gradient descent then uses it to take the step.
+**Imagine this:** a group project gets a bad mark, and the manager asks who is to blame. Each person's share depends on how their part fed into the next person's part. That blame-sharing is the idea here, though a network shares it with exact arithmetic, not opinion. In a big network, a dial in the first layer reaches the output only by passing through every layer after it. So who is to blame for a wrong answer? **Backpropagation** is the bookkeeping method that works this out, for every dial at once. It starts at the loss and works backwards through the layers, passing blame along. The result is the gradient for every parameter, computed in roughly the same time as a couple of forward passes (a forward pass is one run from input to output). Gradient descent then uses it to take the step.
 
 ## The learning rate matters
 

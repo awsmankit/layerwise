@@ -27,7 +27,6 @@ body:
     attributes:
       label: Which reader were you?
       options:
-        - Kid or teen
         - Beginner
         - Student
         - Engineer

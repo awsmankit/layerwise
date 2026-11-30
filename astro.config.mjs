@@ -16,6 +16,8 @@ const base = process.env.BASE_PATH || '/';
 export default defineConfig({
   site,
   base,
+  // the teacher section was removed; old links land on Start
+  redirects: { '/teach/': '/start/', '/teach/parents/': '/start/', '/teach/activities/': '/start/', '/teach/worksheets/': '/start/', '/learn/responsible/ai-and-school/': '/learn/start/using-ai-without-getting-burned/' },
   // the sitemap writes sitemap-index.xml and sitemap-0.xml, with URLs built from `site` plus `base`
   integrations: [react(), mdx(), sitemap({ filter: (page) => !page.includes('/certificate/') && !page.includes('/offline/') })],
   vite: {

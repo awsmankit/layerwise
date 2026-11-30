@@ -6,7 +6,7 @@ export type LessonVideo = {
   url: string;
   /** Rounded length in minutes, when known. */
   minutes?: number;
-  /** Simple enough for a beginner or a school student. */
+  /** Simple enough for a complete beginner. */
   easy?: boolean;
 };
 

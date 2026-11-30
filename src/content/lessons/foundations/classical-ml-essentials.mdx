@@ -4,7 +4,7 @@ track: foundations
 level: intermediate
 order: 7
 summary: Splits, leakage, overfitting, the metrics that interviewers probe, choosing a threshold from the cost of errors, and how all of it carries over to evaluating LLMs.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "scikit-learn: Cross-validation, evaluating estimator performance"
     url: https://scikit-learn.org/stable/modules/cross_validation.html
@@ -28,7 +28,7 @@ Large language models did not make classical machine learning obsolete. The same
 
 <DataSplit client:visible />
 
-**Imagine this:** at school you practise on worksheets, then sit a mock paper, then the real exam. Nobody expects the real exam to be the worksheet again. Data works the same way. The **train set** is for learning. The **validation set** is what you tune on (features, hyperparameters, thresholds, prompts). The **test set** estimates how the final choice will do on new data, so it is kept apart and used once.
+**Imagine this:** you practise on worksheets, then sit a mock paper, then the real exam. Nobody expects the real exam to be the worksheet again. Data works the same way. The **train set** is for learning. The **validation set** is what you tune on (features, hyperparameters, thresholds, prompts). The **test set** estimates how the final choice will do on new data, so it is kept apart and used once.
 
 **Cross-validation** splits the non-test data into k folds (equal slices). It trains k times and validates on each slice in turn. That gives a steadier estimate when data is scarce. Two variants matter in practice:
 
@@ -37,7 +37,7 @@ Large language models did not make classical machine learning obsolete. The same
 
 ## Data leakage
 
-**Imagine this:** a student sees the exam answers the night before. The marks look great, but they prove nothing (and the teacher is not fooled for long). **Leakage** is the same thing: the model is trained with information it will not have at prediction time. Scores look excellent, then production disappoints.
+**Imagine this:** someone sees the exam answers the night before. The marks look great, but they prove nothing (and the examiner is not fooled for long). **Leakage** is the same thing: the model is trained with information it will not have at prediction time. Scores look excellent, then production disappoints.
 
 1. **A feature that encodes the label.** A churn model includes "account closure date". It is only filled in for customers who already left, so the model learns to read the answer.
 2. **Preprocessing fitted on all the data.** Scaling, imputation or feature selection fitted before splitting lets test-set statistics shape training. The scikit-learn docs show feature selection on pure noise scoring well above chance this way. The fix is to split first and fit preprocessing inside a pipeline, on the training fold only.

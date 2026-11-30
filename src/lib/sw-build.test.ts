@@ -50,9 +50,10 @@ describe('worker source', () => {
 
 type Site = Record<string, { body: string; type?: string; status?: number }>;
 
-function makeWorld(site: Site, opts: { dev?: boolean; version?: string } = {}) {
-  const state = { online: true, fetched: [] as string[], slow: 0 };
-  const store = new Map<string, Map<string, Response>>();
+// `timeScale` shrinks the worker's own timers (its 4 second network timeout), so timing tests run fast
+function makeWorld(site: Site, opts: { dev?: boolean; version?: string; store?: Map<string, Map<string, Response>>; timeScale?: number } = {}) {
+  const state = { online: true, fetched: [] as string[], slow: 0, shown: [] as { title: string; options: any }[], opened: [] as string[] };
+  const store = opts.store ?? new Map<string, Map<string, Response>>();
   const norm = (k: string | Request) => (typeof k === 'string' ? new URL(k, ORIGIN).href : k.url);
   const makeCache = (name: string) => {
     const m = store.get(name) ?? new Map<string, Response>();
@@ -95,12 +96,15 @@ function makeWorld(site: Site, opts: { dev?: boolean; version?: string } = {}) {
   const self: any = {
     location: { origin: ORIGIN },
     navigator: {},
-    clients: { claim: async () => {} },
+    clients: { claim: async () => {}, matchAll: async () => [], openWindow: async (u: string) => state.opened.push(u) },
+    registration: { showNotification: async (title: string, options: any) => state.shown.push({ title, options }) },
     skipWaiting: async () => {},
     addEventListener: (t: string, f: (e: any) => void) => (listeners[t] ??= []).push(f),
   };
   const src = buildWorkerSource({ version: opts.version ?? '9.9.9', base: BASE, dev: !!opts.dev }, logic, template);
-  vm.runInNewContext(src, { self, caches, fetch: fetcher, Request, Response, URL, Promise, setTimeout, clearTimeout, console });
+  const scale = opts.timeScale ?? 1;
+  const workerTimeout = (f: () => void, ms = 0) => setTimeout(f, ms * scale);
+  vm.runInNewContext(src, { self, caches, fetch: fetcher, Request, Response, URL, Promise, setTimeout: workerTimeout, clearTimeout, console });
 
   const dispatch = async (type: string, init: Record<string, unknown> = {}) => {
     const waits: Promise<unknown>[] = [];
@@ -148,17 +152,18 @@ async function run(world: ReturnType<typeof makeWorld>, path: string, o: Paramet
 describe('the generated worker, against a fake network', () => {
   it('installs the shell pages and the assets they use, and activates by removing old caches', async () => {
     const w = makeWorld(SITE, { version: '9.9.9' });
-    await w.caches.open(cacheNames('9.9.8').pages);
+    await w.caches.open('layerwise-v9.9.8-pages');
     await w.caches.open('someone-elses-cache');
+    await w.caches.open('lw-notify');
     await w.dispatch('install');
-    const pages = [...(w.store.get(cacheNames('9.9.9').pages)?.keys() ?? [])].map((u) => new URL(u).pathname);
+    const pages = [...(w.store.get(cacheNames().pages)?.keys() ?? [])].map((u) => new URL(u).pathname);
     expect(pages.sort()).toEqual([BASE, BASE + 'learn/', BASE + 'offline/', BASE + 'start/'].sort());
-    const assets = [...(w.store.get(cacheNames('9.9.9').assets)?.keys() ?? [])].map((u) => new URL(u).pathname);
+    const assets = [...(w.store.get(cacheNames().assets)?.keys() ?? [])].map((u) => new URL(u).pathname);
     expect(assets).toContain(BASE + '_astro/site.css');
     expect(assets).toContain(BASE + '_astro/bricolage-latin-wght.woff2');
     expect(assets).not.toContain(BASE + '_astro/bricolage-latin-ext-wght.woff2');
     await w.dispatch('activate');
-    expect([...w.store.keys()].sort()).toEqual([...Object.values(cacheNames('9.9.9')).filter((n) => w.store.has(n)), 'someone-elses-cache'].sort());
+    expect([...w.store.keys()].sort()).toEqual([...Object.values(cacheNames()).filter((n) => w.store.has(n)), 'lw-notify', 'someone-elses-cache'].sort());
   });
 
   it('fails the install when the offline page cannot be fetched', async () => {
@@ -171,7 +176,7 @@ describe('the generated worker, against a fake network', () => {
     await w.dispatch('install');
     const online = await run(w, BASE + 'learn/ai/a/', { mode: 'navigate', destination: 'document' });
     expect(await online.response!.text()).toContain('Lesson A');
-    const assets = [...(w.store.get(cacheNames('9.9.9').assets)?.keys() ?? [])].map((u) => new URL(u).pathname);
+    const assets = [...(w.store.get(cacheNames().assets)?.keys() ?? [])].map((u) => new URL(u).pathname);
     for (const f of ['page.js', 'Demo.js', 'client.js', 'shared.js']) expect(assets).toContain(BASE + '_astro/' + f);
     w.state.online = false;
     const offline = await run(w, BASE + 'learn/ai/a/?x=1', { mode: 'navigate', destination: 'document' });
@@ -189,25 +194,38 @@ describe('the generated worker, against a fake network', () => {
   });
 
   it('serves the stored page when the network is slower than the timeout, and refreshes it for next time', async () => {
-    const w = makeWorld(SITE);
+    const w = makeWorld(SITE, { timeScale: 0.01 });
     await w.dispatch('install');
     SITE[BASE + 'start/'] = { body: page('Start v2') };
-    w.state.slow = 4500;
+    w.state.slow = 300;
     const r = await run(w, BASE + 'start/', { mode: 'navigate', destination: 'document' });
-    expect(r.ms).toBeLessThan(4400);
-    expect(r.ms).toBeGreaterThanOrEqual(3900);
+    expect(r.ms).toBeLessThan(250);
+    expect(r.ms).toBeGreaterThanOrEqual(35);
     expect(await r.response!.text()).toContain('Start<');
     w.state.slow = 0;
     const again = await run(w, BASE + 'start/', { mode: 'navigate', destination: 'document' });
     expect(await again.response!.text()).toContain('Start v2');
     SITE[BASE + 'start/'] = { body: page('Start') };
-  }, 15000);
+  });
+
+  it('keeps pages saved for offline use when a new release activates', async () => {
+    const store = new Map<string, Map<string, Response>>();
+    const before = makeWorld(SITE, { version: '9.9.8', store });
+    await before.dispatch('install');
+    await run(before, BASE + 'learn/ai/a/', { mode: 'navigate', destination: 'document' });
+    const after = makeWorld(SITE, { version: '9.9.9', store });
+    await after.dispatch('install');
+    await after.dispatch('activate');
+    after.state.online = false;
+    const r = await run(after, BASE + 'learn/ai/a/', { mode: 'navigate', destination: 'document' });
+    expect(await r.response!.text()).toContain('Lesson A');
+  });
 
   it('does not store a 404 page, other origins or POSTs', async () => {
     const w = makeWorld(SITE);
     await w.dispatch('install');
     await run(w, BASE + 'nope/', { mode: 'navigate', destination: 'document' });
-    const keys = [...(w.store.get(cacheNames('9.9.9').pages)?.keys() ?? [])];
+    const keys = [...(w.store.get(cacheNames().pages)?.keys() ?? [])];
     expect(keys.some((u) => u.includes('/nope/'))).toBe(false);
     expect((await run(w, BASE + 'learn/', { mode: 'navigate', method: 'POST' })).handled).toBe(false);
     const cross = await w.dispatch('fetch', { request: { ...fetchEvent('/x'), url: 'https://cdn.jsdelivr.net/pyodide/pyodide.mjs' } });
@@ -219,7 +237,7 @@ describe('the generated worker, against a fake network', () => {
     await w.dispatch('install');
     await run(w, BASE + 'search.json');
     await run(w, BASE + 'search.json?v=2');
-    expect(w.store.get(cacheNames('9.9.9').data)?.size).toBe(1);
+    expect(w.store.get(cacheNames().data)?.size).toBe(1);
     w.state.online = false;
     const r = await run(w, BASE + 'search.json');
     expect(await r.response!.text()).toContain('"one"');
@@ -231,7 +249,7 @@ describe('the generated worker, against a fake network', () => {
     const w = makeWorld(big);
     await w.dispatch('install');
     for (let i = 0; i < 90; i++) await run(w, `${BASE}learn/p${i}/`, { mode: 'navigate', destination: 'document' });
-    const keys = [...(w.store.get(cacheNames('9.9.9').pages)?.keys() ?? [])].map((u) => new URL(u).pathname);
+    const keys = [...(w.store.get(cacheNames().pages)?.keys() ?? [])].map((u) => new URL(u).pathname);
     expect(keys.length).toBeLessThanOrEqual(80);
     expect(keys).toContain(BASE + 'offline/');
     expect(keys).toContain(BASE);
@@ -250,5 +268,37 @@ describe('the generated worker, against a fake network', () => {
     w.state.online = false;
     const offline = await run(w, BASE + 'src/a.ts', { destination: 'script' });
     expect(await offline.response!.text()).toBe('v2');
+  });
+});
+
+describe('the daily notification in the generated worker', () => {
+  const facts = { [new Date().toLocaleDateString('en-CA')]: { text: 'Today’s fact', label: 'x' } };
+  const site = { ...SITE, [BASE + 'fun-facts.json']: { body: JSON.stringify(facts), type: 'application/json' } };
+
+  it('shows today’s fact once a day, with the stored lesson, and works offline from the stored facts', async () => {
+    const w = makeWorld(site);
+    const c = await w.caches.open('lw-notify');
+    await c.put(ORIGIN + BASE + '__notify/continue', new Response(JSON.stringify({ title: 'Tokens', url: BASE + 'learn/a/b/' })));
+    await w.dispatch('periodicsync', { tag: 'daily-card' });
+    expect(w.state.shown).toHaveLength(1);
+    expect(w.state.shown[0].options.body).toBe('Today’s fact\nContinue: Tokens');
+    await w.dispatch('periodicsync', { tag: 'daily-card' });
+    expect(w.state.shown).toHaveLength(1);
+    await c.delete(ORIGIN + BASE + '__notify/shown');
+    w.state.online = false;
+    await w.dispatch('periodicsync', { tag: 'daily-card' });
+    expect(w.state.shown[1].options.body).toContain('Today’s fact');
+    await w.dispatch('periodicsync', { tag: 'other' });
+    expect(w.state.shown).toHaveLength(2);
+  });
+
+  it('opens the lesson or the Daily card when the notification is tapped', async () => {
+    const w = makeWorld(site);
+    let closed = 0;
+    const data = { url: BASE + 'share/', continueUrl: BASE + 'learn/a/b/' };
+    await w.dispatch('notificationclick', { action: 'continue', notification: { data, close: () => closed++ } });
+    await w.dispatch('notificationclick', { action: '', notification: { data, close: () => closed++ } });
+    expect(closed).toBe(2);
+    expect(w.state.opened).toEqual([ORIGIN + BASE + 'learn/a/b/', ORIGIN + BASE + 'share/']);
   });
 });

@@ -15,7 +15,6 @@ body:
     attributes:
       label: Who needs it most?
       options:
-        - Kids (about 10 to 13) and their parents or teachers
         - Teens and students
         - Complete beginners
         - Career-switchers
@@ -34,7 +33,6 @@ body:
         - A calculator or tool
         - Revision and progress (review, streaks, paths, certificates)
         - Accessibility and reading comfort
-        - Teaching material (plans, worksheets, activities)
         - Interview preparation
         - Something else
     validations:

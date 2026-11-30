@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeSnapshot, encodeSnapshot, mergeSnapshots, perItemKeys } from './transfer';
+import { MAX_CODE, decodeSnapshot, encodeSnapshot, mergeSnapshots, perItemKeys } from './transfer';
 
 const snap = {
   site: 'Layerwise',
@@ -44,6 +44,18 @@ describe('moving progress between browsers', () => {
   it('refuses a code that is not a Layerwise snapshot', async () => {
     await expect(decodeSnapshot('x.abc')).rejects.toThrow();
     await expect(decodeSnapshot('p.' + btoa('{"site":"other"}'))).rejects.toThrow();
+  });
+
+  it('refuses a link that is too long, or that unpacks into too much', async () => {
+    await expect(decodeSnapshot('p.' + 'A'.repeat(MAX_CODE))).rejects.toThrow('too long');
+    const bomb = await encodeSnapshot({ site: 'Layerwise', pad: 'a'.repeat(3_000_000) });
+    expect(bomb.length).toBeLessThan(MAX_CODE);
+    await expect(decodeSnapshot(bomb)).rejects.toThrow('too big');
+  });
+
+  it('takes only the keys a snapshot carries from a link', () => {
+    const incoming = { site: 'Layerwise', 'layerwise:done': ['a'], 'layerwise:project:rag': [1], 'layerwise:interview': {}, 'layerwise:lab-code:x': 'evil', 'layerwise:anything': 1, other: 2 };
+    expect(Object.keys(mergeSnapshots({ site: 'Layerwise' }, incoming)).sort()).toEqual(['layerwise:done', 'layerwise:interview', 'layerwise:project:rag']);
   });
 
   it('merges without losing anything', () => {

@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { stampCompletions } from '../../lib/certificate';
+import { KEYS, readStore, useStore, writeStore } from '../../lib/store';
 import { COMFORT_EVENT, isCalm } from '../../lib/comfort';
 
 /** Every island is wrapped in this so reduced-motion preferences are honoured. */
@@ -55,56 +56,24 @@ export const fmt = {
 
 /* ---------- lesson completion, stored in the browser only ---------- */
 
-const KEY = 'layerwise:done';
-const EVENT = 'layerwise:done-change';
-
-function read(): string[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+const readDone = () => readStore<string[]>(KEYS.done, []);
 
 /** Add a lesson to the done list without toggling it off. Used when a quiz is passed. */
 export function markDone(id: string) {
-  const current = read();
+  const current = readDone();
   if (current.includes(id)) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify([...current, id]));
-  } catch {
-    /* storage can be blocked; the UI simply will not persist */
-  }
   stampCompletions([...current, id]); // dates a path certificate on the day the path is finished
-  window.dispatchEvent(new Event(EVENT));
+  writeStore(KEYS.done, [...current, id]);
 }
 
 export function useDone() {
-  const [done, setDone] = useState<string[]>([]);
-
-  useEffect(() => {
-    const sync = () => setDone(read());
-    sync();
-    window.addEventListener(EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
+  const [done] = useStore<string[]>(KEYS.done, []);
 
   const toggle = useCallback((id: string) => {
-    const current = read();
+    const current = readDone();
     const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      /* storage can be blocked; the UI simply will not persist */
-    }
     stampCompletions(next);
-    window.dispatchEvent(new Event(EVENT));
+    writeStore(KEYS.done, next);
   }, []);
 
   return { done, toggle };

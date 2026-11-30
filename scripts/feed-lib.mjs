@@ -6,19 +6,21 @@
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', hellip: '…' };
 
+const cp = (n) => (n <= 0x10ffff ? String.fromCodePoint(n) : '');
+
 export function decode(s) {
   return s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => cp(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => cp(+d))
     .replace(/&([a-z]+);/gi, (m, n) => entities[n.toLowerCase()] ?? m);
 }
 
 /** Plain text from a possibly HTML-escaped fragment. */
 export function plain(s = '') {
-  const once = decode(s);
-  // some feeds escape their markup inside a title, so decode once more before stripping tags
-  return decode(once.replace(/<[^>]*>/g, ' ')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  // strip real tags once, then decode once: escaped markup in a title stays as text
+  const unwrapped = s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  return decode(unwrapped.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 const tag = (block, name) => {
@@ -81,3 +83,6 @@ export function pick(source, items, now = Date.now()) {
   }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, source.max);
 }
+
+/** True when more than half the feeds failed, so the run should not overwrite the last good file. */
+export const mostFailed = (failed, total) => failed > total / 2;

@@ -6,8 +6,11 @@
  */
 import { glossaryForTooltips } from '../../data/glossary';
 import { withBase } from '../../lib/url';
+import { tipsIn } from '../../lib/glossary-tips';
 
-const data = { terms: glossaryForTooltips(), glossary: withBase('/glossary/') };
+/** text: the lesson source; only terms that appear in it are sent to the page */
+const { text } = Astro.props as { text: string };
+const data = { terms: tipsIn(glossaryForTooltips(), text), glossary: withBase('/glossary/') };
 ---
 
 <script type="application/json" id="glossary-data" set:html={JSON.stringify(data)} />
@@ -24,6 +27,7 @@ const data = { terms: glossaryForTooltips(), glossary: withBase('/glossary/') };
     var SKIP = 'a,code,pre,h1,h2,h3,h4,button,astro-island,.viz,.term,summary,kbd,.deep-tag,table,.katex,math';
     var done = {};
 
+    // keep this pattern in step with tipsIn in src/lib/glossary-tips.ts
     function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
     var entries = [];
     data.terms.forEach(function (t) {

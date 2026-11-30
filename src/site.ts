@@ -21,7 +21,6 @@ export const nav: { href: string; label: string; also?: string[] }[] = [
   { href: '/pulse/', label: 'News' },
 ];
 
-export const footerNav = [...nav, { href: '/play/', label: 'Games' }, { href: '/tools/', label: 'Calculators' }, { href: '/glossary/', label: 'Glossary' }, { href: '/cases/', label: 'Case studies' }, { href: '/watch/', label: 'Learning videos' }, { href: '/progress/', label: 'Your progress' }, { href: '/teach/', label: 'For teachers' }, { href: '/about/', label: 'About' }];
 
 /** Link groups for the footer, with the page each one opens. */
 export const footerGroups = [
@@ -33,8 +32,6 @@ export const footerGroups = [
       { href: '/learn/', label: 'All lessons' },
       { href: '/review/', label: 'Daily review' },
       { href: '/glossary/', label: 'Glossary' },
-      { href: '/teach/', label: 'For teachers' },
-      { href: '/teach/parents/', label: 'For parents' },
     ],
   },
   {

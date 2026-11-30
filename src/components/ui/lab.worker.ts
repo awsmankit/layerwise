@@ -6,6 +6,8 @@
  * Messages out: { type: 'loading' } | { type: 'running', id } | { type: 'result', id, json, stdout } | { type: 'error', id, error, stdout }
  */
 
+import { outputCollector } from '../../lib/lab-progress';
+
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
 
 type Py = {
@@ -29,17 +31,17 @@ async function load(): Promise<Py> {
 ctx.onmessage = async (e: MessageEvent<{ type: 'run'; id: number; source: string }>) => {
   if (e.data.type !== 'run') return;
   const { id, source } = e.data;
-  const lines: string[] = [];
+  const out = outputCollector();
   try {
     const py = await load();
-    py.setStdout({ batched: (s) => lines.push(s) });
-    py.setStderr({ batched: (s) => lines.push(s) });
+    py.setStdout({ batched: (s) => out.push(s) });
+    py.setStderr({ batched: (s) => out.push(s) });
     // a fresh namespace for every run, so nothing carries over from the last one
     const globals = py.globals.get('dict')();
     ctx.postMessage({ type: 'running', id });
     const json = await py.runPythonAsync(source, { globals });
-    ctx.postMessage({ type: 'result', id, json: String(json), stdout: lines.join('\n') });
+    ctx.postMessage({ type: 'result', id, json: String(json), stdout: out.text() });
   } catch (err) {
-    ctx.postMessage({ type: 'error', id, error: String((err as Error)?.message ?? err), stdout: lines.join('\n') });
+    ctx.postMessage({ type: 'error', id, error: String((err as Error)?.message ?? err), stdout: out.text() });
   }
 };

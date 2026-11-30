@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { EASE, useDone } from '../viz/shared';
 import { paths, pathIds } from '../../data/paths';
-import { pathCompletion, stampCompletions } from '../../lib/certificate';
+import { pathCompletion, stampCompletions, type CertDates } from '../../lib/certificate';
+import { useStore, KEYS } from '../../lib/store';
 import { withBase } from '../../lib/url';
 
 /**
@@ -12,6 +13,7 @@ import { withBase } from '../../lib/url';
  */
 export default function PathCertificates({ headingId = 'pg-certs', heading = 'Certificates' }: { headingId?: string; heading?: string }) {
   const { done } = useDone();
+  const [dates] = useStore<CertDates>(KEYS.certs, {});
   // paths finished before certificates existed get their date the first time they are seen
   useEffect(() => {
     if (done.length) stampCompletions(done);
@@ -24,7 +26,7 @@ export default function PathCertificates({ headingId = 'pg-certs', heading = 'Ce
       <ul className="cert-list">
         {pathIds.map((id) => {
           const p = paths[id];
-          const c = pathCompletion(id, done);
+          const c = pathCompletion(id, done, dates);
           return (
             <li key={id} className={`cert-card${c.complete ? ' is-unlocked' : ''}`} style={{ '--c': p.color, '--on': p.on } as React.CSSProperties}>
               <span className="cert-card-seal" aria-hidden="true">
@@ -33,7 +35,7 @@ export default function PathCertificates({ headingId = 'pg-certs', heading = 'Ce
               <div className="cert-card-body">
                 <b>{p.title}</b>
                 {c.complete ? (
-                  <span className="cert-card-meta">All {c.total} lessons done. Certificate unlocked.</span>
+                  <span className="cert-card-meta">{c.done === c.total ? `All ${c.total} lessons done. ` : ''}Certificate unlocked.</span>
                 ) : (
                   <>
                     <span className="cert-card-meta num">

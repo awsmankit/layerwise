@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ProgressPage from '../components/ui/ProgressPage.tsx';
 import { tracks } from '../data/tracks';
 import { extras } from '../data/lesson-extras';
+import { labs } from '../data/labs';
 import { getLessons, lessonPath, slugOf } from '../lib/content';
 
 const lessons = await getLessons();
@@ -14,6 +15,7 @@ const info = tracks.map((t) => ({
     .filter((l) => l.data.track === t.id)
     .map((l) => ({ key: `${t.id}/${slugOf(l)}`, title: l.data.title, href: lessonPath(l), level: l.data.level })),
 }));
+const labInfo = labs.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes }));
 const quizzes = Object.fromEntries(Object.entries(extras).map(([k, e]) => [k, e.quiz]));
 ---
 
@@ -23,6 +25,6 @@ const quizzes = Object.fromEntries(Object.entries(extras).map(([k, e]) => [k, e.
       <h1>Your progress</h1>
       <p>What you have done, what is worth revising, and a mixed review that pulls questions from every lesson you have finished.</p>
     </header>
-    <ProgressPage client:load tracks={info} quizzes={quizzes} />
+    <ProgressPage client:load tracks={info} quizzes={quizzes} labs={labInfo} />
   </div>
 </Base>

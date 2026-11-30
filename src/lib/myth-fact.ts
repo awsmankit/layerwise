@@ -57,7 +57,7 @@ export const CARDS: Card[] = [
     statement: 'A chatbot learns new things from you while you chat.',
     answer: 'myth',
     explain:
-      'Inside one chat, its dials stay the same. It only reads the text in the chat. Some companies may use chats to help train a later version, depending on your settings. Ask a grown-up to check the settings before you chat.',
+      'Inside one chat, its dials stay the same. It only reads the text in the chat. Some companies may use chats to help train a later version, depending on your settings. Check the settings before you chat.',
     source: { label: 'Is my data used for model training? (Anthropic Privacy Center, March 2026)', url: 'https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training' },
   },
   {

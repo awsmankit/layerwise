@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HINT_DISMISSED_DAYS, HINT_SHOWN_DAYS, dayKey, hintPage, humanisePath, installHintDue, recordVisit, savedPagePaths, shouldRegister, titleFromHtml } from './pwa';
+import { dayKey as reviewDayKey } from './review';
 
 const DAY = 86400000;
 const T0 = Date.UTC(2026, 10, 1, 12);
@@ -26,6 +27,19 @@ describe('visits', () => {
     for (let i = 1; i <= 12; i++) s = recordVisit(s, T0 + i * DAY);
     expect(s.days).toHaveLength(10);
     expect(s.days?.[9]).toBe(dayKey(T0 + 12 * DAY));
+  });
+
+  it('uses the local day, like the review streak, on either side of midnight', () => {
+    const tz = process.env.TZ;
+    process.env.TZ = 'Asia/Kolkata'; // UTC+5:30, so local and UTC days differ around midnight
+    try {
+      expect(dayKey(new Date(2026, 10, 1, 23, 59).getTime())).toBe('2026-11-01');
+      expect(dayKey(new Date(2026, 10, 2, 0, 1).getTime())).toBe('2026-11-02');
+      expect(dayKey(new Date(2026, 10, 2, 0, 1).getTime())).toBe(reviewDayKey(new Date(2026, 10, 2, 0, 1)));
+    } finally {
+      if (tz === undefined) delete process.env.TZ;
+      else process.env.TZ = tz;
+    }
   });
 });
 

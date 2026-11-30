@@ -6,32 +6,16 @@ export const extrasW1RespB: Record<string, Extra> = {
     takeaways: [
       'What you type goes to a company’s computers. It may be stored, reviewed by people, used to improve the product, or exposed by a mistake.',
       'Settings and rules differ between apps and change over time, so read the privacy page of the app you use.',
-      'Keep your full name, school, address, phone number, passwords, photos of people and health worries out of chats.',
-      'Test it: would I pin this on the school noticeboard? If not, do not type it. If you are unsure, ask a trusted adult.',
+      'Keep your full name, employer, address, phone number, passwords, photos of people and health worries out of chats.',
+      'Test it: would I pin this on the office noticeboard? If not, do not type it. If you are unsure, ask someone you trust.',
     ],
     prereq: ['start/how-a-chatbot-answers', 'start/using-ai-without-getting-burned'],
     quiz: [
-      { q: 'You press send on a chat message. Where does it go?', options: ['It stays on your phone', 'Over the internet to computers run by a company', 'Straight to your teacher', 'Nowhere until you press save'], answer: 1, why: 'Most chat apps send your words to the company that runs the model, which then writes the answer.' },
-      { q: 'Which message is the safest to type into a chatbot?', options: ['My password is purple-dragon-42. Is it strong?', 'Here is a photo of my friends in our school uniforms.', 'Explain how volcanoes erupt, for a 10-year-old.', 'My name is Maya Patel and I live at 12 Elm Road.'], answer: 2, why: 'A question about the world says nothing about you, so it passes the noticeboard test.' },
+      { q: 'You press send on a chat message. Where does it go?', options: ['It stays on your phone', 'Over the internet to computers run by a company', 'Straight to your manager', 'Nowhere until you press save'], answer: 1, why: 'Most chat apps send your words to the company that runs the model, which then writes the answer.' },
+      { q: 'Which message is the safest to type into a chatbot?', options: ['My password is purple-dragon-42. Is it strong?', 'Here is a photo of my friends in our work uniforms.', 'Explain how volcanoes erupt, for a beginner.', 'My name is Maya Patel and I live at 12 Elm Road.'], answer: 2, why: 'A question about the world says nothing about you, so it passes the noticeboard test.' },
       { q: 'Your friend says a chatbot app never keeps chats. What is the best response?', options: ['Believe her, because friends know best', 'Read the app’s own privacy page, because rules differ between apps and change', 'Assume every app keeps everything forever', 'Ask the chatbot itself and trust its answer'], answer: 1, why: 'Policies vary by product and by settings, so the product’s own page is the place to check.' },
-      { q: 'You typed a real password into a chatbot by mistake. What should you do?', options: ['Say nothing and hope', 'Tell a trusted adult, delete the chat, and change the password', 'Type a second password to cancel the first', 'Ask the chatbot to forget it'], answer: 1, why: 'Telling an adult and changing the password fixes the problem. Deleting a chat may not remove every copy.' },
-      { q: 'A chatbot seems like a good friend to tell a worrying secret. What is better?', options: ['Tell it everything, since it never judges', 'Talk to a parent, carer, teacher or helpline', 'Tell it half the secret', 'Ask it to keep a promise first'], answer: 1, why: 'A chatbot is a program that cannot keep a promise or really care for you, so a real person is the right choice.' },
-    ],
-  },
-  'responsible/ai-and-school': {
-    takeaways: [
-      'Use AI as a study buddy that explains, quizzes and checks your thinking, not as a forklift that does the lifting for you.',
-      'Schools and teachers have different rules. Check yours before you use AI, and ask if nothing has been said.',
-      'Write in your own words, say when you used AI, and check facts in a trusted source, because AI can make things up.',
-      'Ask well: a clear task, who it is for, an example or shape, and steps rather than just answers.',
-    ],
-    prereq: ['start/how-a-chatbot-answers', 'start/using-ai-without-getting-burned'],
-    quiz: [
-      { q: 'Which is the best study-buddy request?', options: ['Write my book report', 'Quiz me on this week’s spellings, one question at a time', 'Do tonight’s maths homework', 'Write my history essay and make it sound like me'], answer: 1, why: 'Quizzing makes you remember and think, which is the point of homework.' },
-      { q: 'Using AI to plan the headings for your project is okay only if...', options: ['Nobody finds out', 'It is always okay', 'Your teacher’s rule allows it', 'The chatbot says it is fine'], answer: 2, why: 'The right answer depends on your teacher’s rules, so check them or ask.' },
-      { q: 'A chatbot says a fact for your project and adds "yes, that is correct". What should you do?', options: ['Trust it, since it checked', 'Look the fact up in your textbook or a trusted website', 'Ask it again until it says yes', 'Skip the fact'], answer: 1, why: 'A chatbot cannot check itself, so you check in a book or on a trusted site.' },
-      { q: 'Which prompt will most likely give a useful answer?', options: ['volcanoes', 'Explain why volcanoes erupt, for an 11-year-old, in five short sentences, then ask me two questions', 'Tell me everything', 'Do my science'], answer: 1, why: 'It names the task, the reader, the shape and asks for a check, which are the four things that help.' },
-      { q: 'Your school asks you to say when you use AI. What is a good note?', options: ['Nothing, nobody checks', 'I used AI to quiz me and check my spelling. I wrote the answers myself.', 'AI did it', 'I did not use any AI, mostly'], answer: 1, why: 'A short honest note says what you used it for and what you did yourself.' },
+      { q: 'You typed a real password into a chatbot by mistake. What should you do?', options: ['Say nothing and hope', 'Tell your IT team, delete the chat, and change the password', 'Type a second password to cancel the first', 'Ask the chatbot to forget it'], answer: 1, why: 'Telling your IT team and changing the password fixes the problem. Deleting a chat may not remove every copy.' },
+      { q: 'A chatbot seems like a good friend to tell a worrying secret. What is better?', options: ['Tell it everything, since it never judges', 'Talk to a friend, relative, doctor or helpline', 'Tell it half the secret', 'Ask it to keep a promise first'], answer: 1, why: 'A chatbot is a program that cannot keep a promise or really care for you, so a real person is the right choice.' },
     ],
   },
   'start/what-is-an-ai-agent': {

@@ -11,7 +11,11 @@ const EVENT = 'layerwise:store';
 export function readStore<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw === null ? fallback : (JSON.parse(raw) as T);
+    if (raw === null) return fallback;
+    const value = JSON.parse(raw);
+    // a value of the wrong shape (edited by hand, or from an old restore link) reads as unset
+    if (Array.isArray(value) !== Array.isArray(fallback) || (fallback !== null && (value === null || typeof value !== typeof fallback))) return fallback;
+    return value as T;
   } catch {
     return fallback;
   }

@@ -4,7 +4,7 @@ track: foundations
 level: basic
 order: 3
 summary: How text becomes numbers a model can use, why you are billed in tokens, and how meaning turns into distance.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Neural Machine Translation of Rare Words with Subword Units (Sennrich et al., 2015)"
     url: https://arxiv.org/abs/1508.07909
@@ -41,7 +41,7 @@ Different model families use different tokenizers, so the same text has a differ
 
 ## Embeddings
 
-**Imagine this:** on the first day of school, kids drift into groups. Cricket fans gather by the nets, chess fans by the library. Each token is a kid, and the spot where it stands is its **embedding**. How do you tell a computer that "cat" and "kitten" are close in meaning? You give each one coordinates, like a spot on a playground. Each token ID is looked up in a table to get an **embedding**: a list of numbers, typically hundreds or thousands long. Two numbers would place a word on a flat map. A thousand numbers place it in a space with a thousand directions. That is impossible to picture, but it works the same way. During training the model adjusts these coordinates so that tokens used in similar ways end up near each other.
+**Imagine this:** at a conference, people drift into groups. Cricket fans gather by the nets, chess fans by the library. Each token is a person, and the spot where it stands is its **embedding**. How do you tell a computer that "cat" and "kitten" are close in meaning? You give each one coordinates, like a spot on a map of the room. Each token ID is looked up in a table to get an **embedding**: a list of numbers, typically hundreds or thousands long. Two numbers would place a word on a flat map. A thousand numbers place it in a space with a thousand directions. That is impossible to picture, but it works the same way. During training the model adjusts these coordinates so that tokens used in similar ways end up near each other.
 
 The same idea works on whole sentences and documents. A separate **embedding model** reads a piece of text and returns one vector (a list of numbers) for it. Texts with similar meaning land close together. That lets you search by meaning instead of by keyword.
 

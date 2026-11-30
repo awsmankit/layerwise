@@ -4,7 +4,7 @@
 
 ## Who is it for?
 
-<!-- From which starting point to which level? e.g. "Kids (11+) to curious beginners", "Engineers to experts". -->
+<!-- From which starting point to which level? e.g. "Complete beginners to curious professionals", "Engineers to experts". -->
 
 ## Checklist
 

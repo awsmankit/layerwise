@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { placement, recommend, score } from './placement';
 import { extras } from './lesson-extras';
-import { paths, pathIds } from './paths';
+import { paths, pathIds, roadmap } from './paths';
 import { glossary } from './glossary';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,6 +60,18 @@ describe('learning paths', () => {
       const keys = steps.map((s) => (s.kind === 'lesson' ? s.key : s.href + s.label));
       expect(new Set(keys).size).toBe(keys.length);
     }
+  });
+});
+
+describe('roadmap', () => {
+  it('the main line covers every non-branch path exactly once, and each branch hangs off a main step', () => {
+    const { main, branches } = roadmap();
+    expect(main[0]).toBe('newcomer');
+    expect(main.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(main).size).toBe(main.length);
+    const branchIds = branches.map((b) => b.id);
+    expect([...main, ...branchIds].sort()).toEqual([...pathIds].sort());
+    for (const b of branches) expect(b.at, b.id).toBeGreaterThanOrEqual(0);
   });
 });
 

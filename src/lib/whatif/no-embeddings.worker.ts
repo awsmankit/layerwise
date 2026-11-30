@@ -43,6 +43,7 @@ let extractor: Awaited<ReturnType<typeof load>> | null = null;
 
 async function load() {
   return pipeline('feature-extraction', REAL_MODEL.id, {
+    revision: '751bff37182d3f1213fa05d7196b954e230abad9', // pin the model files so a later upstream change cannot alter or break the demo
     dtype: 'q8',
     device: 'wasm',
     progress_callback: (e: { status: string; loaded?: number; total?: number }) => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDone } from '../viz/shared';
 import { KEYS, readStore, useStore, writeStore } from '../../lib/store';
-import { EMPTY_REVIEW, buildPool, dayKey, eligibleKeys, parseId, recordAnswer, sanitise, type PoolItem } from '../../lib/review';
+import { EMPTY_REVIEW, buildPool, dayKey, eligibleKeys, migrateIds, recordAnswer, sanitise, type PoolItem } from '../../lib/review';
 import type { QuizItem } from '../../data/lesson-extras';
 
 /**
@@ -45,15 +45,23 @@ export function useReview(titles?: Record<string, string>) {
   const pool: PoolItem[] = useMemo(() => {
     if (!bank) return [];
     const usable = keys.filter((k) => bank[k]?.length && (!titles || titles[k]));
-    return buildPool(usable, Object.fromEntries(usable.map((k) => [k, bank[k].length])));
+    return buildPool(usable, bank);
   }, [bank, keys, titles]);
 
+  // cards saved under the old position ids move to question-text ids once the bank is here
+  useEffect(() => {
+    if (!bank) return;
+    const moved = migrateIds(state, bank);
+    if (moved !== state) writeStore(KEYS.review, moved);
+  }, [bank, state]);
+
+  const byId = useMemo(() => new Map(pool.map((p) => [p.id, p])), [pool]);
   const item = useCallback(
     (id: string): QuizItem | null => {
-      const p = parseId(id);
+      const p = byId.get(id);
       return (p && bank?.[p.key]?.[p.index]) || null;
     },
-    [bank],
+    [bank, byId],
   );
 
   /** Save an answer straight away, from the freshest stored state, so a half-finished session still counts. */

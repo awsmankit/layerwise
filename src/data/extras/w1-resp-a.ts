@@ -18,8 +18,8 @@ export const extrasW1RespA: Record<string, Extra> = {
         why: 'A computer copies its examples. With almost no pencil cards to learn from, it had no good rule for them.',
       },
       {
-        q: 'A school app says it is right 95 times out of 100. What should you ask next?',
-        options: ['Nothing, 95 is great', 'How many buttons it has', 'Is it right about as often for every group of students?', 'Who drew the logo'],
+        q: 'A hiring app says it is right 95 times out of 100. What should you ask next?',
+        options: ['Nothing, 95 is great', 'How many buttons it has', 'Is it right about as often for every group of applicants?', 'Who drew the logo'],
         answer: 2,
         why: 'An overall score can hide a smaller group that does much worse, so check each group separately.',
       },

@@ -4,13 +4,15 @@
  * take the clock and the context as arguments; the DOM wiring is in pwa-client.ts.
  */
 
+import { dayKey as localDay } from './review';
+
 /** Local, per-device state. Not part of the export file: it describes this browser, not the learner. */
 export const PWA_KEY = 'layerwise:pwa';
 
 export type PwaState = {
   /** The one-off "now works offline" note has been shown. */
   noted?: boolean;
-  /** Days (YYYY-MM-DD, UTC) on which the learner opened the site, newest last, at most 10. */
+  /** Local days (YYYY-MM-DD) on which the learner opened the site, newest last, at most 10. */
   days?: string[];
   /** When the install hint was last shown, and when it was last dismissed (ms since 1970). */
   shownAt?: number;
@@ -30,8 +32,9 @@ export function shouldRegister(c: { prod: boolean; devOptIn: boolean; secure: bo
   return c.prod || c.devOptIn;
 }
 
+/** The learner's local calendar day, the same day the review streak uses. */
 export function dayKey(now: number): string {
-  return new Date(now).toISOString().slice(0, 10);
+  return localDay(new Date(now));
 }
 
 export function recordVisit(state: PwaState, now: number): PwaState {

@@ -30,7 +30,7 @@ export const SIGNALS: { id: SignalId; label: string; hint: string }[] = [
 ];
 
 export const POSTS: Post[] = [
-  { id: 'p1', title: 'Last-minute goal wins the school final', topic: 'football', likes: 420, watch: 0.8, friend: false, hoursAgo: 30 },
+  { id: 'p1', title: 'Last-minute goal wins the local final', topic: 'football', likes: 420, watch: 0.8, friend: false, hoursAgo: 30 },
   { id: 'p2', title: 'Easy chocolate cookies in 10 minutes', topic: 'baking', likes: 900, watch: 0.55, friend: false, hoursAgo: 5 },
   { id: 'p3', title: 'Speedrun: beating level 1 in 40 seconds', topic: 'gaming', likes: 650, watch: 0.9, friend: false, hoursAgo: 50 },
   { id: 'p4', title: 'Mia’s new puppy learns to sit', topic: 'animals', likes: 120, watch: 0.7, friend: true, hoursAgo: 2 },

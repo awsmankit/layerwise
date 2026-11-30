@@ -1,12 +1,12 @@
 # Contributing to Layerwise
 
-Thank you for wanting to help. Layerwise is a free, open-source place to learn how AI works, written for everyone from school students to professional engineers, and it gets better when people from different backgrounds shape it.
+Thank you for wanting to help. Layerwise is a free, open-source place to learn how AI works, written for everyone from complete beginners to professional engineers, and it gets better when people from different backgrounds shape it.
 
 ## Ways to help (you do not need to code)
 
-- **Ask for something.** Open an issue and tell us **who it is for** (from which starting point to which level, for example "kids to curious beginners" or "engineers to experts"). There are templates for [a lesson or topic](../../issues/new?template=lesson_request.yml) and [a site feature](../../issues/new?template=feature_request.yml).
+- **Ask for something.** Open an issue and tell us **who it is for** (from which starting point to which level, for example "complete beginners to curious professionals" or "engineers to experts"). There are templates for [a lesson or topic](../../issues/new?template=lesson_request.yml) and [a site feature](../../issues/new?template=feature_request.yml).
 - **Report a mistake.** A wrong fact, an outdated product name, a confusing explanation: [open a correction](../../issues/new?template=content_correction.yml). A link to the right source helps most.
-- **Try it and tell us.** Watch a child, a student or a colleague use a lesson and tell us where they got stuck.
+- **Try it and tell us.** Watch a friend or a colleague use a lesson and tell us where they got stuck.
 - **Write or improve a lesson, a game, a lab or interview questions** with a pull request (below).
 - **Review.** Check a draft for accuracy, or test a page on your phone and with a screen reader.
 
@@ -49,7 +49,6 @@ Then add the lesson to the learning paths it belongs to in `src/data/paths.ts` (
 
 | Reader | How to write it |
 |---|---|
-| Kids and teens (about 11 and up) | Short sentences, one idea per section, everyday examples (school, games, pets, phones), no maths or code in the main text, a few new words each explained in the sentence they appear. Put grown-up detail in a `Deep` block. |
 | Complete beginners | Plain words first, then the name of the thing. A picture or a demo before a definition. |
 | Builders and students | Worked examples with real numbers you computed, and the trade-offs, not just the happy path. |
 | Experts | Precise, sourced, and honest about what is uncertain or changes fast. Date-stamp product facts. |
@@ -72,4 +71,4 @@ Maintainers cut releases; the process is in the README. If your change is user-v
 
 ## Conduct
 
-Please read the [code of conduct](CODE_OF_CONDUCT.md). Everyone is welcome here, children included.
+Please read the [code of conduct](CODE_OF_CONDUCT.md). Everyone is welcome here.

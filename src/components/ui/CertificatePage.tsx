@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Root, useDone } from '../viz/shared';
 import { useStore, KEYS } from '../../lib/store';
 import { paths, type PathId } from '../../data/paths';
-import { averageQuizScore, cleanName, formatDay, isoDay, pathCompletion, pathFromUrl, pathLessons, stampCompletions, type CertDates, type QuizBest } from '../../lib/certificate';
+import { dayKey } from '../../lib/review';
+import { averageQuizScore, cleanName, formatDay, pathCompletion, pathFromUrl, pathLessons, stampCompletions, type CertDates, type QuizBest } from '../../lib/certificate';
 import { withBase } from '../../lib/url';
 import CertificateArt, { useMeasure } from './CertificateArt';
 import PathCertificates from './PathCertificates';
@@ -58,7 +59,7 @@ export default function CertificatePage({ lessons }: { lessons: CertLessonInfo }
   }
 
   const path = paths[pathId];
-  const c = pathCompletion(pathId, done);
+  const c = pathCompletion(pathId, done, dates);
   const style = { '--c': path.color, '--on': path.on, '--track': path.color, '--on-track': path.on } as React.CSSProperties;
 
   if (!c.complete) {
@@ -101,7 +102,7 @@ export default function CertificatePage({ lessons }: { lessons: CertLessonInfo }
     );
   }
 
-  const day = dates[pathId] ?? isoDay(new Date());
+  const day = dates[pathId] ?? dayKey(new Date());
   const data = {
     name: cleanName(name),
     pathTitle: path.title,
@@ -164,7 +165,7 @@ export default function CertificatePage({ lessons }: { lessons: CertLessonInfo }
             </p>
           )}
           <p className="gm-note cert-fine">
-            Completed on Layerwise in this browser. Progress is self-reported and this is not an accredited qualification. Teachers: ask to see the student’s{' '}
+            Completed on Layerwise in this browser. Progress is self-reported and this is not an accredited qualification. Reviewers: ask to see the holder’s{' '}
             <a href={withBase('/progress/')}>progress page</a> or its downloaded file for the quiz scores behind it.
           </p>
           {path.next && (

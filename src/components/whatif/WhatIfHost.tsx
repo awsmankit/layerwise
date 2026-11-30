@@ -1,4 +1,11 @@
 import { lazy, Suspense, useMemo, type ComponentType } from 'react';
+import '../../styles/w6-whatif-llm.css';
+import '../../styles/w6-whatif-retrieval.css';
+import '../../styles/w6-whatif-training.css';
+import '../../styles/w6-whatif-edge.css';
+import '../../styles/w6-whatif-responsible.css';
+// last, so its contrast colours win over the group files
+import '../../styles/w6-whatif-a11y.css';
 
 /**
  * Loads one experiment's demo by slug. The demos are discovered from this folder, and each is a separate

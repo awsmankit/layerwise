@@ -4,7 +4,7 @@ track: evals
 level: intermediate
 order: 3
 summary: The main security risks of applications built on language models, framed by the OWASP Top 10 for LLM Applications, and the controls that actually reduce them.
-updated: 2026-10-28
+updated: 2026-11-30
 sources:
   - label: "OWASP GenAI LLM Top 10 2026 (OWASP Gen AI Security Project)"
     url: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
@@ -18,6 +18,8 @@ sources:
     url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
   - label: "OWASP Top 10 for Agentic Applications for 2026"
     url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  - label: "Agents Rule of Two: A Practical Approach to AI Agent Security (Meta AI, 31 October 2025)"
+    url: https://ai.meta.com/blog/practical-ai-agent-security/
 ---
 
 import Callout from '../../../components/ui/Callout.astro';
@@ -108,7 +110,7 @@ def execute(tool_call, user):
 ```
 
 <Callout title="The risky combination">
-An agent becomes dangerous when it has all three of: access to private data, exposure to untrusted content, and a way to send data out. Remove any one and most exfiltration attacks fail. Check every agent you build for this combination.
+An agent becomes dangerous when it has all three of: access to private data, exposure to untrusted content, and a way to send data out. Remove any one and most exfiltration attacks fail. Check every agent you build for this combination. Meta's "Agents Rule of Two" widens the third item from sending data out to any ability to change state or communicate externally, and says one session should have at most two of the three; if a task needs all three, the agent should not run on its own without supervision. See [Defending agents from prompt injection](../defending-agents-from-prompt-injection/).
 </Callout>
 
 ## Data exfiltration channels

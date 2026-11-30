@@ -4,7 +4,7 @@ track: start
 level: basic
 order: 5
 summary: Computers only work with numbers. See how a chatbot cuts your words into pieces, turns each piece into a number, and places words with similar meanings close together.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "tiktoken, OpenAI's tokenizer library (o200k_base)"
     url: https://github.com/openai/tiktoken
@@ -82,7 +82,7 @@ It never looks at the letters one by one, so it can miscount. It is like asking 
 
 Similar meanings sit close together on the map. So an app can look near your search and find things that mean the same, not just things that match the same words. Search for "puppy" and you might find a page about young dogs, even if it never says "puppy".
 
-<Deep title="For grown-ups: tokenizers and embeddings">
+<Deep title="Going deeper: tokenizers and embeddings">
 
 The pieces above come from o200k_base, the tokenizer used by GPT-4o and later OpenAI models. It is built with byte-pair encoding: start from single bytes and repeatedly merge the most frequent pairs, ending with a vocabulary of about 200,000 tokens. Other model families use their own tokenizers, so the same text splits differently.
 
@@ -92,6 +92,6 @@ Each token ID picks out one row of the model's embedding table, a learned vector
 
 ## Want to go further?
 
-[Tokens and embeddings](../../foundations/tokens-and-embeddings/) explains all of this in more depth. It is written for older learners.
+[Tokens and embeddings](../../foundations/tokens-and-embeddings/) explains all of this in more depth. It goes deeper, with the maths.
 
 Next: [AI that can see, hear and draw](../ai-that-sees-and-hears/).

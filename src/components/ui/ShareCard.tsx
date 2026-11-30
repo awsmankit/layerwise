@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardForDay, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, type Card, type CardKind, type Pools } from '../../lib/daily-card';
 import { withBase } from '../../lib/url';
+import { funFactFor } from '../../data/fun-facts';
 import { iconShapes } from '../../lib/track-icons';
 
 const ACCENT: Record<CardKind, string> = { guess: '#FFC233', term: '#2ED3C0', whatif: '#FF8FB8', remember: '#C5E84A', interview: '#98A0F8' };
@@ -330,6 +331,8 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
   };
 
   const iso = isoOf(day);
+  const fact = funFactFor(day);
+  const factUrl = fact.source.url.startsWith('/') ? `${siteUrl}${fact.source.url}` : fact.source.url;
   const shift = (n: number) => setDay((d) => d + n);
 
   if (failed) return <p>The card could not load. Check your connection and reload.</p>;
@@ -402,6 +405,17 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
           <p className="sh-note" role="status" aria-live="polite">
             {note}
           </p>
+
+          <aside className="sh-fact" aria-labelledby="sh-fact-h">
+            <h2 id="sh-fact-h">Fun fact of the day</h2>
+            <p>{fact.text}</p>
+            <p className="sh-fact-src">
+              Source: <a href={fact.source.url.startsWith('/') ? withBase(fact.source.url) : fact.source.url} rel="noopener noreferrer">{fact.source.label}</a>
+            </p>
+            <button type="button" className="btn quiet" onClick={() => copy(`Fun fact: ${fact.text}\nSource: ${factUrl}`, 'Fun fact')}>
+              Copy fun fact
+            </button>
+          </aside>
 
           <div className="sh-text">
             <h2>Caption</h2>

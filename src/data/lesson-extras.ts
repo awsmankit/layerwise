@@ -71,6 +71,8 @@ import { extrasW4Misc } from './extras/w4-misc';
 import { extrasW5LessonsA } from './extras/w5-lessons-a';
 import { extrasW5LessonsB } from './extras/w5-lessons-b';
 import { extrasW6Arch } from './extras/w6-arch';
+import { extrasInjection } from './extras/injection';
+import { extrasCallModel } from './extras/call-model';
 
 export type QuizItem = {
   q: string;
@@ -125,16 +127,16 @@ const baseExtras: Record<string, Extra> = {
   'start/using-ai-without-getting-burned': {
     takeaways: [
       'Treat an AI answer as a first draft. You are the one in charge.',
-      'Check the facts that matter, and never share personal details such as your address, school or passwords.',
-      'Check your school’s rules on AI, use it to understand, and write in your own words.',
+      'Check the facts that matter, and never share personal details such as your address, employer or passwords.',
+      'Check your workplace’s rules on AI, use it to understand, and write in your own words.',
       'If an answer worries or confuses you, ask a trusted adult.',
     ],
     prereq: ['start/ai-that-sees-and-hears'],
     quiz: [
       { q: 'Which of these is safe to type into a chatbot?', options: ['Your home address', 'Your password', 'A question about how volcanoes work', 'Your phone number'], answer: 2, why: 'A general question is fine, but personal details should never go into a chatbot.' },
       { q: 'You ask the same fact question twice and get two different answers. What does that tell you?', options: ['Both answers are right', 'At least one is wrong, so check', 'The chatbot is being creative, so it is fine'], answer: 1, why: 'Facts should not change, so different answers mean the chatbot is guessing.' },
-      { q: 'Your teacher allows AI for ideas. What is the best way to use it for an essay?', options: ['Copy its essay and hand it in', 'Ask it to explain things, then write in your own words', 'Change a few words in its essay and hand it in'], answer: 1, why: 'Writing in your own words is how you learn, and it keeps you within the rules.' },
-      { q: 'Which request will get the most useful answer?', options: ['“Volcanoes”', '“Explain how volcanoes erupt in five sentences, for a 10-year-old”', '“Tell me everything”'], answer: 1, why: 'A clear request that says what you want and who it is for gets a better answer.' },
+      { q: 'Your employer allows AI for ideas. What is the best way to use it for a report?', options: ['Copy its report and hand it in', 'Ask it to explain things, then write in your own words', 'Change a few words in its report and hand it in'], answer: 1, why: 'Writing in your own words is how you learn, and it keeps you within the rules.' },
+      { q: 'Which request will get the most useful answer?', options: ['“Volcanoes”', '“Explain how volcanoes erupt in five sentences, for a beginner”', '“Tell me everything”'], answer: 1, why: 'A clear request that says what you want and who it is for gets a better answer.' },
     ],
   },
 
@@ -527,4 +529,4 @@ const baseExtras: Record<string, Extra> = {
 };
 
 /** Core lessons plus the per-track files in ./extras. */
-export const extras: Record<string, Extra> = { ...baseExtras, ...extrasCloud, ...extrasInfra, ...extrasLocal, ...extrasCore, ...extrasMathsMl, ...extrasMathsMl2, ...extrasMathsMl3, ...extrasMathsMl4, ...extrasMathsMl5, ...extrasModels, ...extrasEcosystem, ...extras_frameworks, ...extras_mcp, ...extras_promptpatterns, ...extras_libraries, ...extras_reasoning, ...extras_agenteval, ...extras_euai, ...extrasOps, ...extrasRetrievalServing, ...extrasStart, ...extrasW1StartA, ...extrasW1RespA, ...extrasW1RespB, ...extrasW1Skills, ...extrasW1DlA, ...extrasW1DlB, ...extrasW1MlA, ...extrasW1MlB, ...extrasW1Audio, ...extrasW2AgentsA, ...extrasW2AgentsB, ...extrasW2Product, ...extrasW2Evals, ...extrasW2Docs, ...extrasW2DlA, ...extrasW2DlB, ...extrasW2Resp, ...extrasW3EdgeA, ...extrasW3EdgeB, ...extrasW3EdgeC, ...extrasW3AudioA, ...extrasW3AudioB, ...extrasW3MlopsA, ...extrasW3MlopsB, ...extrasW3MlopsC, ...extrasW3AppliedA, ...extrasW3AppliedB, ...extrasW4DlA, ...extrasW4DlB, ...extrasW4DlC, ...extrasW4Skills, ...extrasW4StartA, ...extrasW4StartB, ...extrasW4RespA, ...extrasW4RespB, ...extrasW4RespC, ...extrasW4RespD, ...extrasW4BuildA, ...extrasW4BuildB, ...extrasW4BuildC, ...extrasW4BuildD, ...extrasW4BuildE, ...extrasW4Misc, ...extrasW5LessonsA, ...extrasW5LessonsB, ...extrasW6Arch };
+export const extras: Record<string, Extra> = { ...baseExtras, ...extrasCloud, ...extrasInfra, ...extrasLocal, ...extrasCore, ...extrasMathsMl, ...extrasMathsMl2, ...extrasMathsMl3, ...extrasMathsMl4, ...extrasMathsMl5, ...extrasModels, ...extrasEcosystem, ...extras_frameworks, ...extras_mcp, ...extras_promptpatterns, ...extras_libraries, ...extras_reasoning, ...extras_agenteval, ...extras_euai, ...extrasOps, ...extrasRetrievalServing, ...extrasStart, ...extrasW1StartA, ...extrasW1RespA, ...extrasW1RespB, ...extrasW1Skills, ...extrasW1DlA, ...extrasW1DlB, ...extrasW1MlA, ...extrasW1MlB, ...extrasW1Audio, ...extrasW2AgentsA, ...extrasW2AgentsB, ...extrasW2Product, ...extrasW2Evals, ...extrasW2Docs, ...extrasW2DlA, ...extrasW2DlB, ...extrasW2Resp, ...extrasW3EdgeA, ...extrasW3EdgeB, ...extrasW3EdgeC, ...extrasW3AudioA, ...extrasW3AudioB, ...extrasW3MlopsA, ...extrasW3MlopsB, ...extrasW3MlopsC, ...extrasW3AppliedA, ...extrasW3AppliedB, ...extrasW4DlA, ...extrasW4DlB, ...extrasW4DlC, ...extrasW4Skills, ...extrasW4StartA, ...extrasW4StartB, ...extrasW4RespA, ...extrasW4RespB, ...extrasW4RespC, ...extrasW4RespD, ...extrasW4BuildA, ...extrasW4BuildB, ...extrasW4BuildC, ...extrasW4BuildD, ...extrasW4BuildE, ...extrasW4Misc, ...extrasW5LessonsA, ...extrasW5LessonsB, ...extrasW6Arch, ...extrasInjection, ...extrasCallModel };

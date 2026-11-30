@@ -1,7 +1,8 @@
 /**
  * Daily review: a Leitner-style schedule for the quiz questions attached to lessons.
  *
- * Every question has an id, `<track>/<slug>#<index in the lesson's quiz array>`. A question
+ * Every question has an id, `<track>/<slug>#q<hash of the question text>`, so adding or reordering
+ * questions in a lesson keeps each card on its own question. A question
  * the learner has answered sits in one of six boxes. A right answer moves it up a box, a
  * wrong one drops it back to box 1, and the box sets how many days pass before it is due
  * again (1, 2, 4, 8, 16, 32). A question never answered has no card and counts as new.
@@ -10,6 +11,8 @@
  * "YYYY-MM-DD" key (see `dayKey`), so tests and the page agree on what "today" is.
  * Days are the learner's local calendar days.
  */
+
+import { hash as textHash } from './daily-card';
 
 export const INTERVALS = [1, 2, 4, 8, 16, 32] as const;
 export const MAX_BOX = INTERVALS.length;
@@ -58,13 +61,16 @@ export const daysBetween = (a: string, b: string): number => dayNumber(b) - dayN
 
 export type PoolItem = { id: string; key: string; index: number };
 
-export const itemId = (lessonKey: string, index: number) => `${lessonKey}#${index}`;
+export const itemId = (lessonKey: string, question: string) => `${lessonKey}#q${textHash(question).toString(36)}`;
 
-export function parseId(id: string): { key: string; index: number } | null {
+/** The lesson of an id. Old ids (`lesson#<index>`, from before ids used the question text) also carry the index. */
+export function parseId(id: string): { key: string; index?: number } | null {
   const at = id.lastIndexOf('#');
   if (at < 1) return null;
-  const index = Number(id.slice(at + 1));
-  return Number.isInteger(index) && index >= 0 ? { key: id.slice(0, at), index } : null;
+  const key = id.slice(0, at);
+  const tail = id.slice(at + 1);
+  if (/^q[0-9a-z]+$/.test(tail)) return { key };
+  return /^\d+$/.test(tail) ? { key, index: Number(tail) } : null;
 }
 
 /**
@@ -84,13 +90,25 @@ export function eligibleKeys(done: string[], scored: Record<string, unknown>): s
   return out;
 }
 
-/** Every question of the given lessons, in lesson order, then question order. `sizes` is the number of questions per lesson. */
-export function buildPool(keys: string[], sizes: Record<string, number>): PoolItem[] {
-  const pool: PoolItem[] = [];
-  for (const key of keys) {
-    for (let index = 0; index < (sizes[key] ?? 0); index++) pool.push({ id: itemId(key, index), key, index });
+export type Bank = Record<string, readonly { q: string }[]>;
+
+/** Every question of the given lessons, in lesson order, then question order. `index` is the question's place in its lesson's quiz. */
+export function buildPool(keys: string[], bank: Bank): PoolItem[] {
+  return keys.flatMap((key) => (bank[key] ?? []).map((item, index) => ({ id: itemId(key, item.q), key, index })));
+}
+
+/** Gives cards saved under old position ids the id of the question now at that position, dropping those with none. Returns the same state when there is nothing old. */
+export function migrateIds(state: ReviewState, bank: Bank): ReviewState {
+  let items: Record<string, Card> | null = null;
+  for (const [id, card] of Object.entries(state.items)) {
+    const p = parseId(id);
+    if (p?.index === undefined) continue;
+    items ??= { ...state.items };
+    delete items[id];
+    const q = bank[p.key]?.[p.index];
+    if (q && wins(card, items[itemId(p.key, q.q)])) items[itemId(p.key, q.q)] = card;
   }
-  return pool;
+  return items ? { ...state, items } : state;
 }
 
 /* ---------- scheduling ---------- */
@@ -304,6 +322,9 @@ export function sanitise(raw: unknown): ReviewState {
   return out;
 }
 
+/** The later answer wins, and on the same day the higher box. */
+const wins = (c: Card, m: Card | undefined) => !m || c.lastSeen > m.lastSeen || (c.lastSeen === m.lastSeen && c.box > m.box);
+
 /**
  * Merge progress from two browsers. For each question the card with the later `lastSeen` wins,
  * and when both were last seen on the same day the higher box wins. Answered days are joined.
@@ -313,10 +334,7 @@ export function mergeReview(a: unknown, b: unknown): ReviewState {
   const x = sanitise(a);
   const y = sanitise(b);
   const items: Record<string, Card> = { ...x.items };
-  for (const [id, c] of Object.entries(y.items)) {
-    const m = items[id];
-    if (!m || c.lastSeen > m.lastSeen || (c.lastSeen === m.lastSeen && c.box > m.box)) items[id] = c;
-  }
+  for (const [id, c] of Object.entries(y.items)) if (wins(c, items[id])) items[id] = c;
   const out: ReviewState = { items, days: [...new Set([...x.days, ...y.days])].sort().slice(-MAX_DAYS) };
   const hide = x.hideStreak ?? y.hideStreak;
   if (hide !== undefined) out.hideStreak = hide;

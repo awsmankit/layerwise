@@ -34,6 +34,25 @@ export function clipOutput(text: string, lines = 40): string {
   return all.length <= lines ? text : all.slice(0, lines).join('\n') + `\n… ${all.length - lines} more lines`;
 }
 
+export const OUTPUT_CAP = 100_000;
+
+/** Collects printed output but keeps at most `cap` characters, so a print loop cannot freeze the page. */
+export function outputCollector(cap = OUTPUT_CAP) {
+  let text = '';
+  let cut = false;
+  return {
+    push(s: string) {
+      if (cut) return;
+      text = text ? `${text}\n${s}` : s;
+      if (text.length > cap) {
+        text = text.slice(0, cap);
+        cut = true;
+      }
+    },
+    text: () => (cut ? `${text}\n(output cut at ${cap.toLocaleString('en-US')} characters)` : text),
+  };
+}
+
 /** The last few lines of a Python traceback, which is the part that says what went wrong. */
 export function tracebackTail(error: string, lines = 6): string {
   return error.trim().split('\n').slice(-lines).join('\n');

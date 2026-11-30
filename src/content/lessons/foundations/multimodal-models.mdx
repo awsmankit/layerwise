@@ -4,7 +4,7 @@ track: foundations
 level: intermediate
 order: 8
 summary: How images and sound are turned into something a language model can read, what contrastive training like CLIP enables, and the cost, device and failure-mode questions to ask before you ship.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Learning Transferable Visual Models From Natural Language Supervision, CLIP (Radford et al., 2021)"
     url: https://arxiv.org/abs/2103.00020
@@ -41,7 +41,7 @@ A language model reads a row of vectors (lists of numbers). A multimodal model, 
 
 ## Contrastive training: CLIP
 
-**Imagine this:** a teacher spreads 32 photos and 32 captions, shuffled, across a desk. Your job is to pair each photo with its caption. You guess, get corrected, and do it again, millions of times. Soon you are quite good, and nobody ever explained what a dog is. That desk is one **batch**, and the right pairs are the training signal. Real training adjusts numbers, not a person's guesses.
+**Imagine this:** someone spreads 32 photos and 32 captions, shuffled, across a desk. Your job is to pair each photo with its caption. You guess, get corrected, and do it again, millions of times. Soon you are quite good, and nobody ever explained what a dog is. That desk is one **batch**, and the right pairs are the training signal. Real training adjusts numbers, not a person's guesses.
 
 Can a model learn what a dog looks like just from captions? CLIP tried it. It trained two encoders (models that turn input into vectors) side by side, one for images and one for text. The training data was 400 million image and caption pairs collected from the internet. In each batch the model sees many pairs. Training pulls the vector of each image toward the vector of its own caption. It pushes the image away from every other caption in the batch. That is what **contrastive** means.
 

@@ -12,6 +12,7 @@ import {
   itemId,
   lastDays,
   mergeReview,
+  migrateIds,
   nextCard,
   nextDueDay,
   optionOrder,
@@ -22,10 +23,13 @@ import {
   sanitise,
   streak,
   withDay,
+  type PoolItem,
   type ReviewState,
 } from './review';
 
 const T = '2026-03-10';
+/** A pool with old-style ids; picking does not care what an id looks like. */
+const fakePool = (sizes: Record<string, number>): PoolItem[] => Object.entries(sizes).flatMap(([key, n]) => Array.from({ length: n }, (_, index) => ({ id: `${key}#${index}`, key, index })));
 const state = (items: ReviewState['items'] = {}, days: string[] = []): ReviewState => ({ items, days });
 
 describe('days', () => {
@@ -43,19 +47,39 @@ describe('days', () => {
 });
 
 describe('ids and the pool', () => {
-  it('builds and parses a stable id', () => {
-    expect(itemId('llm/prompting', 2)).toBe('llm/prompting#2');
+  it('builds an id from the question text and parses new and old ids', () => {
+    const id = itemId('llm/prompting', 'What is a token?');
+    expect(id).toMatch(/^llm\/prompting#q[0-9a-z]+$/);
+    expect(itemId('llm/prompting', 'What is a token?')).toBe(id);
+    expect(itemId('llm/prompting', 'Something else?')).not.toBe(id);
+    expect(parseId(id)).toEqual({ key: 'llm/prompting' });
     expect(parseId('llm/prompting#2')).toEqual({ key: 'llm/prompting', index: 2 });
     expect(parseId('nohash')).toBeNull();
     expect(parseId('a/b#x')).toBeNull();
+    expect(parseId('a/b#')).toBeNull();
+  });
+  it('moves cards saved under old position ids to the question now at that position', () => {
+    const bank = { 'a/1': [{ q: 'one' }, { q: 'two' }] };
+    const card = (box: number, lastSeen = T) => ({ box, due: T, lastSeen });
+    const s = state({ 'a/1#1': card(3), 'a/1#5': card(2), 'gone/9#0': card(2), [itemId('a/1', 'one')]: card(4) }, [T]);
+    const m = migrateIds(s, bank);
+    expect(m.items).toEqual({ [itemId('a/1', 'one')]: card(4), [itemId('a/1', 'two')]: card(3) });
+    expect(m.days).toEqual([T]);
+    expect(migrateIds(m, bank)).toBe(m); // nothing old left: same object, so nothing is written
+    // an old card and a new one for the same question: the later answer wins
+    expect(migrateIds(state({ 'a/1#0': card(5, '2026-03-11'), [itemId('a/1', 'one')]: card(1) }), bank).items).toEqual({ [itemId('a/1', 'one')]: card(5, '2026-03-11') });
   });
   it('puts the newest finished lesson first, then scored-only lessons, without repeats', () => {
     expect(eligibleKeys(['a/1', 'b/2', 'c/3'], { 'b/2': {}, 'd/4': {}, 'e/5': {} })).toEqual(['c/3', 'b/2', 'a/1', 'e/5', 'd/4']);
     expect(eligibleKeys([], {})).toEqual([]);
   });
   it('lists every question of each lesson in order', () => {
-    const pool = buildPool(['a/1', 'b/2'], { 'a/1': 2, 'b/2': 1, 'c/3': 4 });
-    expect(pool.map((p) => p.id)).toEqual(['a/1#0', 'a/1#1', 'b/2#0']);
+    const pool = buildPool(['a/1', 'b/2'], { 'a/1': [{ q: 'x' }, { q: 'y' }], 'b/2': [{ q: 'z' }], 'c/3': [{ q: 'w' }] });
+    expect(pool).toEqual([
+      { id: itemId('a/1', 'x'), key: 'a/1', index: 0 },
+      { id: itemId('a/1', 'y'), key: 'a/1', index: 1 },
+      { id: itemId('b/2', 'z'), key: 'b/2', index: 0 },
+    ]);
   });
 });
 
@@ -93,7 +117,7 @@ describe('the Leitner schedule', () => {
 });
 
 describe('picking a session', () => {
-  const pool = buildPool(['c/3', 'b/2', 'a/1'], { 'c/3': 3, 'b/2': 3, 'a/1': 3 });
+  const pool = fakePool({ 'c/3': 3, 'b/2': 3, 'a/1': 3 });
 
   it('offers due questions first, the longest overdue first, then lower boxes first', () => {
     const s = state({
@@ -113,7 +137,7 @@ describe('picking a session', () => {
     expect(pickSession(pool, s, T, 9)).not.toContain('a/1#0');
   });
   it('returns fewer than the size when there is not enough, and nothing for an empty pool', () => {
-    expect(pickSession(buildPool(['a/1'], { 'a/1': 2 }), state(), T)).toEqual(['a/1#0', 'a/1#1']);
+    expect(pickSession(fakePool({ 'a/1': 2 }), state(), T)).toEqual(['a/1#0', 'a/1#1']);
     expect(pickSession([], state(), T)).toEqual([]);
   });
   it('offers the soonest-due questions to a learner who is caught up', () => {

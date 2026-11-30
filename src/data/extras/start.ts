@@ -1,6 +1,6 @@
 import type { Extra } from '../lesson-extras';
 
-/** Extras for the simple "Start here" lessons written for school-age beginners. */
+/** Extras for the simple "Start here" lessons written for complete beginners. */
 export const extrasStart: Record<string, Extra> = {
   'start/how-computers-learn': {
     takeaways: [

@@ -36,6 +36,26 @@ export const repoUrl = 'https://github.com/awsmankit/layerwise';
 
 export const releases: Release[] = [
   {
+    version: '3.0.0',
+    date: '2026-11-30',
+    title: 'A clear route from first steps to building agents',
+    summary: 'The site is now for adults, from total beginner to engineer, and the home page is one numbered route: AI basics, first code, how models work, building with LLMs, building agents, then running AI in production, with specialist branches. Two new lessons take you from reading about agents to calling a real model and defending an agent from prompt injection.',
+    highlights: [
+      'A learning roadmap on the home page, a new "I build AI agents" path, sharper differences between paths, and a placement check that can suggest any path.',
+      'Topics grouped into Basics, How models work, Building with LLMs, Production and Responsible AI, in the order a learner meets them.',
+      'New lesson: call a model from Python, on your own computer with Ollama or with a paid key, including one real tool call.',
+      'New lesson: defending agents from prompt injection, with six published design patterns, CaMeL and the Rule of Two.',
+      'A fun fact of the day on the Daily card page (120 facts, each with a source), and an opt-in daily notification for the installed app, made on your device.',
+      'Lesson pages are about four times lighter, offline pages survive updates, certificates you earned stay earned, and the Python sandbox can no longer freeze the tab.',
+      'The teacher and school section is retired; lessons now use adult examples. Old /teach/ links go to Start.',
+    ],
+    tryIt: [
+      { label: 'Call a model from Python', href: '/learn/skills/call-a-model-from-python/' },
+      { label: 'The Daily card', href: '/share/' },
+    ],
+    stats: { lessons: 192, topics: 18, labs: 24, glossary: 880 },
+  },
+  {
     version: '2.18.0',
     date: '2026-11-27',
     title: 'Quick interview questions, answered in plain words',

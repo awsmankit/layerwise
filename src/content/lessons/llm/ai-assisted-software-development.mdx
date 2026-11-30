@@ -4,7 +4,7 @@ track: llm
 level: intermediate
 order: 8
 summary: "The spectrum from autocomplete to agents that run your tests, why a fast pass-or-fail check matters most, how to give an agent context, a hands-on diff review, the security risks and their controls, what the productivity studies do and do not show, and what to keep human."
-updated: 2026-11-01
+updated: 2026-11-30
 sources:
   - label: "GitHub Copilot in IDEs: code suggestions, chat, agents (GitHub Docs)"
     url: https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-in-ides
@@ -28,6 +28,8 @@ sources:
     url: https://aider.chat/
   - label: "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? (Jimenez et al., 2023)"
     url: https://arxiv.org/abs/2310.06770
+  - label: "Why SWE-bench Verified no longer measures frontier coding capabilities (OpenAI, 23 February 2026)"
+    url: https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/
   - label: "We Have a Package for You! Package hallucinations by code-generating LLMs (Spracklen et al., 2024)"
     url: https://arxiv.org/abs/2406.10279
   - label: "Asleep at the Keyboard? The security of GitHub Copilot's code contributions (Pearce et al., 2021)"
@@ -96,7 +98,7 @@ An agent is the loop from [Agents and tool use](../../rag-agents/agents-and-tool
   client:visible
 />
 
-Anthropic's agents guide calls coding a good fit because "code solutions are verifiable through automated tests" and agents "can iterate on solutions using test results as feedback", while noting "human review remains crucial for ensuring solutions align with broader system requirements". The SWE-bench benchmark (2,294 tasks from real GitHub issues in 12 Python repositories, introduced in 2023) is the usual yardstick. A benchmark score does not measure your repository, so try your own tasks.
+Anthropic's agents guide calls coding a good fit because "code solutions are verifiable through automated tests" and agents "can iterate on solutions using test results as feedback", while noting "human review remains crucial for ensuring solutions align with broader system requirements". The SWE-bench benchmark (2,294 tasks from real GitHub issues in 12 Python repositories, introduced in 2023) became the usual yardstick. Treat its scores with care: on 23 February 2026 OpenAI said it no longer reports SWE-bench Verified, its human-checked subset, because at least 59.4% of the hard problems it audited had tests that reject correct fixes, and every frontier model it tested could reproduce the original fix, a sign the tasks leaked into training. OpenAI recommends reporting SWE-bench Pro instead. A benchmark score does not measure your repository, so try your own tasks.
 
 ## Why tests and a fast feedback loop matter most
 

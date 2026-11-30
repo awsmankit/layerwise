@@ -4,14 +4,12 @@ track: start
 level: basic
 order: 3
 summary: Learning from labelled examples, finding groups on its own, and learning by trial and reward. Try all three on one pile of fruit, then see which one chatbots use.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Elements of AI (free introductory course)"
     url: https://www.elementsofai.com
   - label: "Google's Machine Learning Crash Course"
     url: https://developers.google.com/machine-learning/crash-course
-  - label: "AI4K12 Big Idea 3: Learning"
-    url: https://ai4k12.org/big-idea-3-overview/
   - label: "scikit-learn: choosing the right estimator"
     url: https://scikit-learn.org/stable/machine_learning_map.html
   - label: "Reinforcement Learning: An Introduction (Sutton and Barto, free book)"
@@ -26,7 +24,7 @@ import ThreeWays from '../../../components/viz/ThreeWays.tsx';
 import Callout from '../../../components/ui/Callout.astro';
 import Deep from '../../../components/ui/Deep.astro';
 
-Think about how you learned things. A teacher showed you the right answer. You sorted your own LEGO into piles. You played a game over and over until you stopped losing.
+Think about how you learned things. A colleague showed you the right answer. You sorted your own LEGO into piles. You played a game over and over until you stopped losing.
 
 Computers can learn in these three ways too. This lesson shows all of them on one pile of fruit.
 
@@ -44,7 +42,7 @@ Computers can learn in these three ways too. This lesson shows all of them on on
 
 Remember the spam filter, and the apple and banana game? In both, the computer saw examples that came with the right answer. That answer is called a **label**, such as "spam" or "banana".
 
-**Imagine this:** a teacher marks your maths homework with a red pen and writes the right answer beside each mistake. You compare, fix your thinking, and do better next time. The red-pen answers are the **labels**, and the teacher is why this way is called supervised.
+**Imagine this:** a manager reviews your report with a red pen and writes the right answer beside each mistake. You compare, fix your thinking, and do better next time. The red-pen answers are the **labels**, and the reviewer is why this way is called supervised.
 
 Learning from labelled examples is called **supervised learning**. It is the most common kind of machine learning.
 
@@ -83,11 +81,11 @@ In the third tab, press "Try 10 times" a few times. At first the robot wanders a
 
 A robot does what earns points, not what you meant. Imagine a racing game bot that gets points for picking up coins. It might drive in circles collecting coins and never finish the race.
 
-So people who build these systems think hard about what to reward. A badly chosen reward gives odd behaviour, like a pupil who studies only for the marks, not for the learning.
+So people who build these systems think hard about what to reward. A badly chosen reward gives odd behaviour, like an employee who chases only the bonus, not the real goal.
 
 ## Chatbots mix all three
 
-**Imagine this:** a teacher gives you a book with one word covered on every page. You guess the hidden word, then peek to check. The book is the answer key, so no one has to mark your work.
+**Imagine this:** someone gives you a book with one word covered on every page. You guess the hidden word, then peek to check. The book is the answer key, so no one has to mark your work.
 
 A chatbot learns first the same way, from huge amounts of text. It hides the next word and guesses it, like a fill-in-the-blank quiz. The text itself holds the answer, so nobody has to write labels. Along the way it also finds patterns, such as which words belong together.
 
@@ -103,7 +101,7 @@ Then people read pairs of its answers and pick the better one. Those choices act
 Labels: learn from examples with the right answers. Groups: find patterns with no answers. Rewards: try things and keep what scores.
 </Callout>
 
-<Deep title="For grown-ups: what the three demos use">
+<Deep title="Going deeper: what the three demos use">
 
 Supervised learning splits into classification (predict a category, as the fruit tab does) and regression (predict a number, such as a price). The first tab uses k-nearest neighbours with k = 3 on two features, length and redness, rescaled to the same range. Features are the measurements the model sees; the label is what it must predict.
 

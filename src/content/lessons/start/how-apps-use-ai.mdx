@@ -4,7 +4,7 @@ track: start
 level: basic
 order: 10
 summary: What happens between an app and the model behind it, how an app can use its own documents without building a new model, and why every answer costs money and time.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)"
     url: https://arxiv.org/abs/2005.11401
@@ -48,7 +48,7 @@ The waiter is the **API**, and the kitchen is the model. (The waiter never cooks
 
 ## What the model actually reads
 
-**Imagine this:** a substitute teacher walks into class. They know nothing, so the school hands them a folder: the rules, the day's notes, the class list, and your question on top. The folder is the **prompt**. Say you type "Can I change my delivery address?" into a shop's help chat. The model gets much more than that. The app builds that bigger package, the **prompt**: everything the model reads before it answers. It usually holds:
+**Imagine this:** a temp worker starts at a new office. They know nothing, so the manager hands them a folder: the rules, the day's notes, the customer list, and your question on top. The folder is the **prompt**. Say you type "Can I change my delivery address?" into a shop's help chat. The model gets much more than that. The app builds that bigger package, the **prompt**: everything the model reads before it answers. It usually holds:
 
 - Instructions from the app's makers, such as "Be polite. Keep answers short."
 - The whole chat so far.
@@ -98,11 +98,11 @@ In one line: the app looks up pages first, and the model answers from them.
 
 <Callout title="A useful test">
 
-When an app answers a question about your school's or club's rules, ask where the answer came from. If it cannot show you the page, treat it as unchecked.
+When an app answers a question about your company's or club's rules, ask where the answer came from. If it cannot show you the page, treat it as unchecked.
 
 </Callout>
 
-<Deep title="The grown-up name: RAG">
+<Deep title="The technical name: RAG">
 
 This open-book pattern is called **retrieval-augmented generation**, or **RAG**: "retrieval" for the lookup, "generation" for the writing. Ahead of time, the app splits its documents into short passages and stores them in a searchable index. At question time it pulls out the most related passages and adds them to the prompt. A big advantage is that the app can show you which passage an answer came from. Its weak point is the search step: a passage that is not found cannot be used.
 

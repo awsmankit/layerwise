@@ -1,7 +1,7 @@
 /*
  * Scenes for "Check it like a detective" in the lesson "Real or fake?".
  *
- * Every scene is invented. No real person, school, shop, website or news story is used, and
+ * Every scene is invented. No real person, company, shop, website or news story is used, and
  * the component labels each one "Invented example". Nothing here asks the learner to upload
  * or judge a real picture: each scene gives written clues about the SOURCE, because that is
  * what the lesson teaches.
@@ -9,7 +9,7 @@
 
 export type ClueId = 'who' | 'elsewhere' | 'feel' | 'label';
 export type Rating = 'best' | 'okay' | 'risky';
-export type Art = 'creature' | 'cat' | 'school' | 'none';
+export type Art = 'creature' | 'cat' | 'sports' | 'none';
 export type Kind = 'picture' | 'voice' | 'headline' | 'chatbot';
 
 export type Clue = { id: ClueId; ask: string; found: string };
@@ -45,19 +45,19 @@ export const SCENES: Scene[] = [
     kind: 'picture',
     setting: 'A picture in a group chat',
     art: 'creature',
-    alt: 'A cartoon drawing of a large green sea creature lying on a school football field.',
+    alt: 'A cartoon drawing of a large green sea creature lying in an office car park.',
     textLabel: 'Caption',
-    text: 'HUGE SEA MONSTER found on Greenfield school field this morning. SHARE BEFORE THEY DELETE IT.',
+    text: 'HUGE SEA MONSTER found in the Greenfield office car park this morning. SHARE BEFORE THEY DELETE IT.',
     clues: [
       { id: 'who', ask: 'Who posted it?', found: 'An account called AmazingPics4U, made five days ago. Every post is a shocking picture with no names, places or dates.' },
-      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'You search for it. No news site, no school page and nobody you know mentions it. A grown-up helps you try a reverse image search, which starts from a picture instead of words. It finds no older copy and no report.' },
+      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'You search for it. No news site, no company page and nobody you know mentions it. You try a reverse image search, which starts from a picture instead of words. It finds no older copy and no report.' },
       { id: 'feel', ask: 'How does it make me feel?', found: 'Your heart jumps. It is so exciting that you want to send it to everyone now. That quick feeling is a clue, because posts that thrill or anger us are the ones we pass on without checking.' },
       { id: 'label', ask: 'Is there a label or credential?', found: 'There is no label about how the picture was made. A missing label proves nothing: the picture could be real or fake. It tells you nothing either way.' },
     ],
     question: 'What do you do?',
     choices: [
       { id: 'share', text: 'Share it with my friends now. It is too good to miss.', rating: 'risky', feedback: 'It is a thrilling picture, which is exactly why pictures like this spread. If it is fake, sharing helps it travel. Waiting a minute costs nothing.' },
-      { id: 'check', text: 'Wait. Look for a trusted second source, and ask an adult if I am unsure.', rating: 'best', feedback: 'Yes. A brand-new account, no second source and a rush to share all say: not proven. You do not have to decide it is fake. You just do not pass it on yet.' },
+      { id: 'check', text: 'Wait. Look for a trusted second source, and ask someone I trust if I am unsure.', rating: 'best', feedback: 'Yes. A brand-new account, no second source and a rush to share all say: not proven. You do not have to decide it is fake. You just do not pass it on yet.' },
       { id: 'zoom', text: 'Zoom in and check the details. If it looks right, it is real.', rating: 'okay', feedback: 'Looking closely is fun and can sometimes help. But AI pictures keep getting better, so one can pass every look test and still be fake. The source tells you more than the pixels.' },
     ],
     lesson: 'Check the source, not just the pixels.',
@@ -79,9 +79,9 @@ export const SCENES: Scene[] = [
     ],
     question: 'What do you do?',
     choices: [
-      { id: 'safe', text: 'Reply and ask for our family safe word before I do anything.', rating: 'okay', feedback: 'A safe word is a good check, and it is what a family code is for. Even better is to stop chatting with the unknown number and ring Dad on the number you know. Tell an adult either way.' },
+      { id: 'safe', text: 'Reply and ask for our family safe word before I do anything.', rating: 'okay', feedback: 'A safe word is a good check, and it is what a family code is for. Even better is to stop chatting with the unknown number and ring Dad on the number you know. Tell someone in the family either way.' },
       { id: 'buy', text: 'Buy the cards. It sounds just like Dad.', rating: 'risky', feedback: 'Voices can be copied by AI from a short recording, so “it sounds like him” is not enough. Asking for gift cards, secrecy and a rush are classic signs of a scam.' },
-      { id: 'call', text: 'Send nothing. Ring Dad on the number I already know, and tell another adult.', rating: 'best', feedback: 'Exactly. A number you already trust is a better check than a voice that could be copied. You can also report the message to a grown-up who knows where to report scams.' },
+      { id: 'call', text: 'Send nothing. Ring Dad on the number I already know, and tell another family member.', rating: 'best', feedback: 'Exactly. A number you already trust is a better check than a voice that could be copied. You can also report the message to someone who knows where to report scams.' },
     ],
     lesson: 'A voice can be copied. Check using a number you already know.',
     fine: false,
@@ -93,10 +93,10 @@ export const SCENES: Scene[] = [
     art: 'none',
     alt: 'A news headline shown as text.',
     textLabel: 'Headline from TownTruthNow.example',
-    text: 'SHOCK: Town council to CANCEL all school sports from next week, say sources',
+    text: 'SHOCK: Town council to CANCEL all weekend buses from next week, say sources',
     clues: [
       { id: 'who', ask: 'Who published it?', found: 'The site has no About page, no named writer and no address. Its other headlines are all in capital letters and all shocking.' },
-      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'The council’s own website, which you know is real, lists a new football pitch opening next month. No other news site says anything about cancelling. “Say sources” does not tell you which sources.' },
+      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'The council’s own website, which you know is real, lists a new bus timetable starting next month. No other news site says anything about cancelling. “Say sources” does not tell you which sources.' },
       { id: 'feel', ask: 'How does it make me feel?', found: 'Angry. Headlines written to make us furious are often written to get clicks and shares, not to inform.' },
       { id: 'label', ask: 'Does it show its evidence?', found: 'No document, no quote and no name from the council. A real report usually shows where its facts came from.' },
     ],
@@ -112,22 +112,22 @@ export const SCENES: Scene[] = [
   {
     id: 'chatbot',
     kind: 'chatbot',
-    setting: 'A chatbot answer for your school project',
+    setting: 'A chatbot answer for your report',
     art: 'none',
     alt: 'A chatbot answer shown as text.',
-    textLabel: 'You asked: “Who won the Oakfield School quiz league in 1998?”',
-    text: 'The 1998 Oakfield School quiz league was won by the Year 9 team, led by captain Sam Rowe. You can read about it in “A History of Oakfield School” by J. Marsh, page 47.',
+    textLabel: 'You asked: “Who won the Oakfield Town quiz league in 1998?”',
+    text: 'The 1998 Oakfield Town quiz league was won by the Fire Station team, led by captain Sam Rowe. You can read about it in “A History of Oakfield Town” by J. Marsh, page 47.',
     clues: [
-      { id: 'who', ask: 'What is giving the answer?', found: 'A chatbot. It writes what sounds likely, one piece at a time. Unless it has a search tool, it cannot look anything up, and it cannot see your school’s records.' },
+      { id: 'who', ask: 'What is giving the answer?', found: 'A chatbot. It writes what sounds likely, one piece at a time. Unless it has a search tool, it cannot look anything up, and it cannot see your town’s records.' },
       { id: 'elsewhere', ask: 'Can I check the source it gave?', found: 'You search for the book. No library, shop or website lists it. Chatbots can make up sources that look real, with names and page numbers.' },
       { id: 'feel', ask: 'How does it make me feel?', found: 'Pleased and relieved. All the detail, a name, a page number, makes it feel trustworthy. But a chatbot sounds just as sure when it is wrong.' },
       { id: 'label', ask: 'What if I ask again?', found: 'You ask the same question in a new chat. This time it names a different team and a different book. Answers that change are a warning sign.' },
     ],
     question: 'What do you do?',
     choices: [
-      { id: 'copy', text: 'Copy it into my project. It even has a page number.', rating: 'risky', feedback: 'A page number is not proof. This is how made-up facts end up in homework. The book does not seem to exist.' },
+      { id: 'copy', text: 'Copy it into my report. It even has a page number.', rating: 'risky', feedback: 'A page number is not proof. This is how made-up facts end up in reports. The book does not seem to exist.' },
       { id: 'sure', text: 'Ask the chatbot “Are you sure?” and trust it if it says yes.', rating: 'okay', feedback: 'It might just agree to be polite, or change its answer. Its second answer is not a check. Look for the answer outside the chatbot.' },
-      { id: 'office', text: 'Look for the book, and ask a teacher or the school office.', rating: 'best', feedback: 'Yes. The school keeps the real records. The chatbot was still useful: it gave you something to check.' },
+      { id: 'office', text: 'Look for the book, and ask the town office or the local library.', rating: 'best', feedback: 'Yes. They keep the real records. The chatbot was still useful: it gave you something to check.' },
     ],
     lesson: 'A confident answer is not a checked answer.',
     fine: false,
@@ -156,24 +156,24 @@ export const SCENES: Scene[] = [
     fine: true,
   },
   {
-    id: 'school',
+    id: 'sports',
     kind: 'picture',
-    setting: 'A photo on your school’s own page',
-    art: 'school',
+    setting: 'A photo on your company’s own page',
+    art: 'sports',
     alt: 'A cartoon drawing of a sports field with a running track and a finish banner.',
     textLabel: 'Caption',
-    text: 'Sports day at Greenfield Primary. Posted this afternoon by the school office.',
+    text: 'Sports day at Greenfield Works. Posted this afternoon by the company office.',
     clues: [
-      { id: 'who', ask: 'Who posted it?', found: 'The school’s own page, the one linked from the school website. It has posted for years.' },
-      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'Three classmates posted photos from the same sports day, and a parent says it matches. You were there too.' },
+      { id: 'who', ask: 'Who posted it?', found: 'The company’s own page, the one linked from the company website. It has posted for years.' },
+      { id: 'elsewhere', ask: 'Can I find it somewhere else?', found: 'Three colleagues posted photos from the same sports day, and a manager says it matches. You were there too.' },
       { id: 'feel', ask: 'How does it make me feel?', found: 'Pleased. It is an ordinary post, and nothing is rushing you.' },
       { id: 'label', ask: 'Is there a label or credential?', found: 'A content credential says: taken with a camera, then cropped. That is useful, but it cannot prove the picture is true. The trusted source and your own memory are what settle it.' },
     ],
     question: 'What do you do?',
     choices: [
       { id: 'share', text: 'Share it with my family. The checks all fit.', rating: 'best', feedback: 'Yes. A known source, other people who were there and no rush: everything agrees. Checking does not mean doubting everything.' },
-      { id: 'never', text: 'Do not trust it. Nothing online is ever true.', rating: 'okay', feedback: 'Checking is good, but doubting everything is tiring and does not help anyone. Here the source, your classmates and your own memory all agree.' },
-      { id: 'caption', text: 'Share it with a funny caption saying our school won everything, even though we did not.', rating: 'risky', feedback: 'Changing what a picture says can turn a true picture into a misleading one. Keep captions honest.' },
+      { id: 'never', text: 'Do not trust it. Nothing online is ever true.', rating: 'okay', feedback: 'Checking is good, but doubting everything is tiring and does not help anyone. Here the source, your colleagues and your own memory all agree.' },
+      { id: 'caption', text: 'Share it with a funny caption saying our team won everything, even though we did not.', rating: 'risky', feedback: 'Changing what a picture says can turn a true picture into a misleading one. Keep captions honest.' },
     ],
     lesson: 'Good checking can end with “this is fine”.',
     fine: true,

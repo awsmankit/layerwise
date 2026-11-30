@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you. Layerwise is written for people from school students to professional engineers, so the most useful thing you can tell us is **who the lesson is for**.
+        Thank you. Layerwise is written for people from complete beginners to professional engineers, so the most useful thing you can tell us is **who the lesson is for**.
   - type: input
     id: topic
     attributes:
@@ -21,8 +21,6 @@ body:
       label: Who is it for? Starting point
       description: Where does the learner start?
       options:
-        - Kids (about 10 to 13), no background
-        - Teens (14 to 17)
         - Complete beginner (adult, any background)
         - Career-switcher or curious professional
         - University student of ML or computer science

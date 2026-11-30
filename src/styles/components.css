@@ -315,15 +315,6 @@
   line-height: 1.2;
   color: var(--ink-2);
 }
-.rl-dot {
-  display: block;
-  width: 11px;
-  height: 11px;
-  margin: 0 auto 0.5rem;
-  border-radius: 50%;
-  border: 1px solid var(--ink-3);
-  background: var(--paper);
-}
 
 .rl-tokens {
   display: flex;
@@ -347,16 +338,6 @@
   color: var(--signal-ink);
 }
 
-.rl-cells {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
-  gap: 4px;
-  max-width: 440px;
-}
-.rl-cell {
-  height: 22px;
-  background: var(--signal);
-}
 .rl-kv {
   display: flex;
   align-items: center;
@@ -919,24 +900,6 @@
   padding-bottom: 0.4rem;
   margin-top: 0.4rem;
 }
-.pf-row {
-  position: relative;
-  padding-bottom: 2.4rem;
-}
-.pf-stages {
-  display: grid;
-}
-.pf-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  align-items: center;
-  padding: 0.4rem 0.4rem 0.9rem;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  text-align: center;
-}
 .pf-num {
   display: grid;
   place-items: center;
@@ -953,62 +916,6 @@
   line-height: 1.25;
   font-weight: 560;
   color: var(--ink-2);
-}
-.pf-stage:hover .pf-name {
-  color: var(--signal-ink);
-}
-.pf-stage.is-past .pf-num {
-  border-color: var(--signal);
-  color: var(--signal-ink);
-}
-.pf-stage.is-active .pf-num {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: #fff;
-}
-.pf-stage.is-active .pf-name {
-  color: var(--ink);
-  font-weight: 700;
-}
-.pf-track {
-  position: relative;
-  height: 12px;
-}
-.pf-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 5px;
-  height: 1px;
-  background: var(--line);
-}
-.pf-packet {
-  position: absolute;
-  top: 1px;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 50%;
-  background: var(--signal);
-}
-.pf-loop {
-  position: absolute;
-  bottom: 0.5rem;
-  height: 1.7rem;
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-}
-.pf-loop span {
-  position: absolute;
-  left: 50%;
-  bottom: -0.72rem;
-  transform: translateX(-50%);
-  padding: 0 0.7rem;
-  background: var(--paper);
-  font-size: 0.82rem;
-  color: var(--ink-3);
-  white-space: nowrap;
 }
 .pf-detail {
   margin-top: 0.8rem;

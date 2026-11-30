@@ -19,15 +19,17 @@ export function normaliseBase(base) {
   return b;
 }
 
-/** Cache names carry the site release, so every release can drop the caches of the one before. */
-export function cacheNames(version) {
-  const v = `${CACHE_PREFIX}v${version}`;
-  return { pages: `${v}-pages`, assets: `${v}-assets`, data: `${v}-data` };
+/**
+ * Cache names do not carry the release, so pages kept for offline use survive a new release
+ * (network first refreshes them, and the entry limits drop old hashed assets over time).
+ */
+export function cacheNames() {
+  return { pages: `${CACHE_PREFIX}pages`, assets: `${CACHE_PREFIX}assets`, data: `${CACHE_PREFIX}data` };
 }
 
-/** Caches made by this site for another release. Anything that is not ours is left alone. */
-export function staleCacheNames(all, version) {
-  const keep = Object.values(cacheNames(version));
+/** Our caches that are not in use, such as the per-release ones ("layerwise-v2.1.0-pages") of older releases. Anything that is not ours is left alone. */
+export function staleCacheNames(all) {
+  const keep = Object.values(cacheNames());
   return all.filter((n) => n.startsWith(CACHE_PREFIX) && !keep.includes(n));
 }
 
@@ -36,8 +38,8 @@ export function shellPages(base) {
   return [base, base + 'start/', base + 'learn/', base + 'offline/'];
 }
 
-/** Generated data files: always tried on the network first, one stored copy each. */
-export const DATA_FILES = ['search.json', 'rss.xml'];
+/** Generated data files: always tried on the network first, one stored copy each. share-data.json feeds the Daily card. */
+export const DATA_FILES = ['search.json', 'rss.xml', 'share-data.json'];
 
 /**
  * Decide what the worker does with a request.
@@ -206,4 +208,59 @@ export function isStyleUrl(url) {
   } catch {
     return false;
   }
+}
+
+/* ---------- the daily notification (Periodic Background Sync, worked out on the device) ---------- */
+
+/** The periodic sync tag, and a cache whose name does not start with CACHE_PREFIX, so a new release keeps it. */
+export const NOTIFY_TAG = 'daily-card';
+export const NOTIFY_CACHE = 'lw-notify';
+
+/** Cache keys (never fetched): the learner’s continue lesson, and the last local day a notification was shown. */
+export function notifyKeys(origin, base) {
+  return { facts: origin + base + 'fun-facts.json', cont: origin + base + '__notify/continue', shown: origin + base + '__notify/shown' };
+}
+
+/** YYYY-MM-DD for the device’s own calendar day. */
+export function localIso(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
+/** At most one notification per local day. */
+export function shouldNotify(lastShown, today) {
+  return lastShown !== today;
+}
+
+/** Today’s fact from { "YYYY-MM-DD": { text, label } }; else the latest one not after today; else the first; else null. */
+export function pickFact(facts, today) {
+  if (!facts || typeof facts !== 'object') return null;
+  if (facts[today]?.text) return facts[today];
+  const days = Object.keys(facts).filter((d) => facts[d]?.text).sort();
+  if (!days.length) return null;
+  const before = days.filter((d) => d <= today);
+  return facts[before.length ? before[before.length - 1] : days[0]];
+}
+
+/** Title and options for showNotification. `cont` is { title, url } or null; URLs are paths under the base. */
+export function notificationFor(fact, cont, base) {
+  const lines = [fact && fact.text ? fact.text : 'Today’s card is ready.'];
+  const hasCont = !!(cont && cont.title && typeof cont.url === 'string' && cont.url.startsWith(base));
+  if (hasCont) lines.push(`Continue: ${cont.title}`);
+  return {
+    title: 'Fun fact of the day',
+    options: {
+      body: lines.join('\n'),
+      tag: NOTIFY_TAG,
+      icon: base + 'icons/icon-192.png',
+      data: { url: base + 'share/', continueUrl: hasCont ? cont.url : null },
+      actions: hasCont ? [{ action: 'continue', title: 'Continue lesson' }] : [],
+    },
+  };
+}
+
+/** Where a tap goes: the lesson for the "continue" action, otherwise the Daily card page. Always under the base. */
+export function clickTarget(action, data, base) {
+  const url = action === 'continue' && data && data.continueUrl ? data.continueUrl : data && data.url;
+  return typeof url === 'string' && url.startsWith(base) ? url : base + 'share/';
 }

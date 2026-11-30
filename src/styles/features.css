@@ -1028,7 +1028,7 @@ html[data-depth='essentials'] .deep {
   }
 }
 
-/* ---------- print: clean handouts for teachers and students ---------- */
+/* ---------- print: clean handouts ---------- */
 
 @media print {
   :root {
@@ -1131,6 +1131,41 @@ html[data-depth='essentials'] .deep {
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--ink-2);
+}
+.pp-result-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-result-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  background: none;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  text-align: left;
+  cursor: pointer;
+}
+.pp-result-list button:hover,
+.pp-result-list .is-rec {
+  border-color: var(--ink);
+}
+.pp-result-list span {
+  color: var(--ink-2);
+}
+.pp-result-list em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 /* ---------- path next (lesson pages) ---------- */
@@ -1293,32 +1328,6 @@ html[data-depth='essentials'] .deep {
     grid-column: 1 / -1;
     grid-row: 2;
   }
-}
-
-/* ---------- teach page ---------- */
-
-.course-sessions {
-  margin: 1.2rem 0 0;
-  padding-left: 1.4rem;
-  display: grid;
-  gap: 1.2rem;
-  max-width: 70ch;
-}
-.course-sessions h3 {
-  font-size: 1.2rem;
-}
-.course-sessions h3 .num {
-  font-weight: 500;
-  color: var(--ink-3);
-  font-size: 0.95rem;
-}
-.course-sessions p {
-  margin-top: 0.3rem;
-  font-size: 1.02rem;
-  line-height: 1.5;
-}
-.course-sessions b {
-  font-family: var(--font-display);
 }
 
 .gl-row {

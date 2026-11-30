@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PathPlanner from '../components/ui/PathPlanner.tsx';
 import { getLessons, lessonPath, slugOf } from '../lib/content';
+import { pathIds } from '../data/paths';
+import { placement } from '../data/placement';
 
 const lessons = await getLessons();
 const info = Object.fromEntries(
@@ -9,12 +11,12 @@ const info = Object.fromEntries(
 );
 ---
 
-<Base title="Choose a path" description="Choose a learning path for where you are today: new to AI, building with LLMs, or running AI in production.">
+<Base title="Choose a path" description="Choose a learning path for where you are today: new to AI, learning how models work, building with LLMs and agents, or running AI in production.">
   <div class="wrap">
     <header class="page-head">
       <h1>Choose your <span class="squig" style="--squig:#FFC233">path</span></h1>
       <p>
-        Everyone starts somewhere different. Pick the path that sounds like you, or take the six-question check and we will suggest one. Each path is an ordered list of lessons and games, and your progress is saved in this browser.
+        {pathIds.length} paths, each an ordered list of lessons and games. Pick the one that sounds like you, or take the <a href="#check">{placement.length}-question check</a> at the bottom: it suggests a path and shows all of them, so you can still choose. Your progress is saved in this browser.
       </p>
     </header>
     <PathPlanner client:load lessons={info} />

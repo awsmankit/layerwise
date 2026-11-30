@@ -18,3 +18,14 @@
 .sh-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.5; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin: 0; }
 .sh-fine { margin-top: 2rem; color: var(--ink-2); font-size: 0.9rem; }
 @media (max-width: 420px) { .sh-format { display: flex; width: 100%; } .sh-format button { flex: 1 1 0; padding-inline: 0.5rem; } }
+
+.sh-fact { max-width: var(--measure, 68ch); margin: 0.4rem 0 1.2rem; padding: 0.9rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface); }
+.sh-fact h2 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.sh-fact p { margin: 0 0 0.6rem; }
+.sh-fact-src { font-size: 0.9rem; color: var(--ink-2); }
+
+.sh-notify { max-width: var(--measure, 68ch); margin: 1.6rem 0 0; padding: 0.9rem 1.1rem 0.2rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface); }
+.sh-notify h2 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.sh-notify p { margin: 0 0 0.6rem; }
+.sh-notify-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.sh-notify .sh-note { margin: 0; }

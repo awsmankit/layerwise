@@ -24,15 +24,15 @@ export const TRAIN: Row[] = [
   ['Exclusive deal just for you, buy now', 'spam'],
   ['Win a brand new console, enter now', 'spam'],
   ['Are you coming to football practice today?', 'ham'],
-  ['Can you send me the maths homework?', 'ham'],
+  ['Can you send me the budget report?', 'ham'],
   ['Dinner is ready, come down please', 'ham'],
   ['I will be home at five, see you soon', 'ham'],
   ['Happy birthday, hope you have a great day', 'ham'],
-  ['Do you want to play games after school?', 'ham'],
+  ['Do you want to play games after work?', 'ham'],
   ['Mum says you can stay over on Saturday', 'ham'],
   ["The match starts at three, don't be late", 'ham'],
   ['Thanks for the lift, see you tomorrow', 'ham'],
-  ['Can you bring your charger to school?', 'ham'],
+  ['Can you bring your charger to work?', 'ham'],
   ['Did you finish the science project?', 'ham'],
   ['Meeting moved to Friday, same room', 'ham'],
   ['Let me know when you get there', 'ham'],
@@ -50,11 +50,11 @@ export const TEST: Row[] = [
   ['Please confirm your bank details at this link', 'spam'],
   ['Your prize is waiting, reply to claim it', 'spam'],
   ['Are you free to play games now?', 'ham'],
-  ['I won a prize at the school fair', 'ham'],
+  ['I won a prize at the work raffle', 'ham'],
   ['Football practice is moved to Monday', 'ham'],
-  ['Click send when you finish the homework', 'ham'],
+  ['Click send when you finish the report', 'ham'],
   ['Mum says dinner is ready', 'ham'],
-  ['Thanks, see you at school tomorrow', 'ham'],
+  ['Thanks, see you at work tomorrow', 'ham'],
 ];
 
 /** Four more messages, written after looking at the test mistakes, used in the "improve it" step. */
@@ -62,7 +62,7 @@ export const EXTRA: Row[] = [
   ['Make money from home, no experience needed', 'spam'],
   ['Earn cash fast, work from home', 'spam'],
   ['Are you free on Saturday to play football?', 'ham'],
-  ['I am free after school, want to play games?', 'ham'],
+  ['I am free after work, want to play games?', 'ham'],
 ];
 
 const q = (s: string) => JSON.stringify(s);

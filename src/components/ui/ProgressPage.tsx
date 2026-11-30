@@ -7,9 +7,9 @@ import { shuffle } from '../../lib/interview';
 import { decodeSnapshot, encodeSnapshot, mergeSnapshots, perItemKeys, type Snapshot } from '../../lib/transfer';
 import type { QuizItem } from '../../data/lesson-extras';
 import { paths, type PathId } from '../../data/paths';
-import { labs } from '../../data/labs';
 import PathCertificates from './PathCertificates';
 
+export type LabInfo = { id: string; title: string; minutes: number };
 export type TrackInfo = { id: string; title: string; color: string; lessons: { key: string; title: string; href: string; level: string }[] };
 type QuizBest = Record<string, { score: number; total: number }>;
 
@@ -18,9 +18,9 @@ const ALL_KEYS = Object.values(KEYS);
 /**
  * Everything this browser knows about your learning, in one place:
  * lessons done, quiz scores, what to revise, games, and an export so you can
- * move it to another device or show a teacher.
+ * move it to another device or show a colleague.
  */
-export default function ProgressPage({ tracks, quizzes }: { tracks: TrackInfo[]; quizzes: Record<string, QuizItem[]> }) {
+export default function ProgressPage({ tracks, quizzes, labs }: { tracks: TrackInfo[]; quizzes: Record<string, QuizItem[]>; labs: LabInfo[] }) {
   const { done } = useDone();
   const [quiz] = useStore<QuizBest>(KEYS.quiz, {});
   const [games] = useStore<GameScores>(KEYS.games, {});
@@ -29,13 +29,14 @@ export default function ProgressPage({ tracks, quizzes }: { tracks: TrackInfo[];
   const labsDone = labs.filter((l) => labIds.includes(l.id)).length;
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  const [incoming, setIncoming] = useState<Snapshot | null>(null);
+  const [incoming, setIncoming] = useState<string | null>(null);
   const [kept, setKept] = useState<boolean | null>(null);
 
-  // a link made on another device carries its progress after the #; offer to add it, never apply it silently
+  // a link made on another device carries its progress after the #; offer to add it, never apply it silently,
+  // and read it only when the learner says yes
   useEffect(() => {
     const m = window.location.hash.match(/^#restore=(.+)$/);
-    if (m) decodeSnapshot(m[1]).then(setIncoming, () => setMsg('That restore link could not be read. Make a new one on the other device.'));
+    if (m) setIncoming(m[1]);
     navigator.storage?.persisted?.().then(setKept, () => setKept(null));
   }, []);
 
@@ -103,14 +104,22 @@ export default function ProgressPage({ tracks, quizzes }: { tracks: TrackInfo[];
     const url = `${window.location.origin}${window.location.pathname}#restore=${await encodeSnapshot(snapshot())}`;
     try {
       await navigator.clipboard.writeText(url);
-      setMsg('Link copied. Open it on your other device and choose “Add it to this browser”. The link contains your progress, so share it only with yourself or a teacher.');
+      setMsg('Link copied. Open it on your other device and choose “Add it to this browser”. The link contains your progress, so share it only with yourself or someone you trust.');
     } catch {
       setMsg('Your browser blocked copying. Use “Download my progress” instead.');
     }
   };
-  const applyIncoming = () => {
+  const applyIncoming = async () => {
     if (!incoming) return;
-    const merged = mergeSnapshots(snapshot(), incoming);
+    let data: Snapshot;
+    try {
+      data = await decodeSnapshot(incoming);
+    } catch {
+      setIncoming(null);
+      setMsg('That restore link could not be read. Make a new one on the other device.');
+      return;
+    }
+    const merged = mergeSnapshots(snapshot(), data);
     for (const [k, v] of Object.entries(merged)) if (k.startsWith('layerwise:') && v !== null) localStorage.setItem(k, JSON.stringify(v));
     window.history.replaceState(null, '', window.location.pathname);
     setMsg('Added. Reloading…');
@@ -308,11 +317,11 @@ export default function ProgressPage({ tracks, quizzes }: { tracks: TrackInfo[];
 
         <section aria-labelledby="pg-move" className="viz">
           <h2 id="pg-move">Move or share your progress</h2>
-          <p className="gm-note">Progress lives only in this browser. Copy a link or download a file to move it to another device, keep a backup, or send it to a teacher. The file also carries the code you wrote in the labs. Nothing is uploaded anywhere.</p>
+          <p className="gm-note">Progress lives only in this browser. Copy a link or download a file to move it to another device, keep a backup, or send it to someone you trust. The file also carries the code you wrote in the labs. Nothing is uploaded anywhere.</p>
           {incoming && (
             <div className="gm-note" role="alert" style={{ border: '2px solid var(--signal)', borderRadius: 14, padding: '0.8rem 1rem', margin: '0.8rem 0' }}>
               <p style={{ margin: 0 }}>
-                <b>This link carries progress from another browser</b>: {Array.isArray(incoming['layerwise:done']) ? (incoming['layerwise:done'] as unknown[]).length : 0} lessons done. Adding it keeps everything you have here and takes the best score for each quiz and game.
+                <b>This link carries progress from another browser.</b> Adding it keeps everything you have here and takes the best score for each quiz and game.
               </p>
               <div className="gm-result-actions" style={{ marginTop: '0.6rem' }}>
                 <button type="button" className="btn" onClick={applyIncoming}>

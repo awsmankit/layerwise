@@ -1,0 +1,362 @@
+---
+title: Call a model from Python
+track: skills
+level: basic
+order: 4.5
+summary: "Run a real language model on your own computer with Ollama, talk to it from a short Python script, handle the errors you will meet, and make one real tool call where the model asks and your code acts."
+updated: 2026-11-30
+sources:
+  - label: "Ollama docs: Quickstart (install, pull, memory advice; read 30 November 2026)"
+    url: https://docs.ollama.com/quickstart
+  - label: "Ollama docs: OpenAI compatibility"
+    url: https://docs.ollama.com/api/openai-compatibility
+  - label: "Ollama docs: Tool calling"
+    url: https://docs.ollama.com/capabilities/tool-calling
+  - label: "Ollama docs: CLI reference"
+    url: https://docs.ollama.com/cli
+  - label: "Ollama docs: FAQ (default address and port)"
+    url: https://docs.ollama.com/faq
+  - label: "Ollama on GitHub (Linux install command)"
+    url: https://github.com/ollama/ollama
+  - label: "Ollama library: llama3.2 (sizes and tools label)"
+    url: https://ollama.com/library/llama3.2
+  - label: "OpenAI Python library (README)"
+    url: https://github.com/openai/openai-python
+  - label: "OpenAI API reference: Chat Completions"
+    url: https://developers.openai.com/api/reference/resources/chat
+  - label: "Python docs: venv, creating virtual environments"
+    url: https://docs.python.org/3/library/venv.html
+  - label: "Python tutorial: Errors and Exceptions"
+    url: https://docs.python.org/3/tutorial/errors.html
+  - label: "Python docs: json module"
+    url: https://docs.python.org/3/library/json.html
+  - label: "python-dotenv (README)"
+    url: https://github.com/theskumar/python-dotenv
+---
+
+import Callout from '../../../components/ui/Callout.astro';
+import Deep from '../../../components/ui/Deep.astro';
+
+Other lessons on this site show agent code with a made-up function called `call_model()`. In this lesson you replace it with the real thing. By the end, a short Python script on your own computer sends a question to a language model, prints the answer, and lets the model use one tool that you wrote.
+
+Everything runs on your computer. There is no account to make and nothing to pay.
+
+## What you will build, and what you need
+
+You will write three small scripts:
+
+1. **First call:** send one question, print the answer.
+2. **Safe call:** the same, but with a friendly message when something goes wrong.
+3. **Tool call:** the model asks to run a weather function, your code runs it, and the model uses the result.
+
+You need a laptop or desktop with macOS, Windows or Linux, and some free disk space. The model we use, `llama3.2`, is a 2.0 GB download according to the Ollama library page.
+
+How much memory is enough? Ollama does not give one number for every model. Its quickstart says its own example model is about a 7.2 GB download, and recommends 8 GB of free graphics memory (or unified memory on a Mac) for it. It adds that with less, Ollama can use the computer's normal memory, but answers may be slower. Our model is much smaller than that example, so most recent laptops should cope. If yours is slow, it still works. It just takes longer.
+
+Two programs do the work:
+
+- **Ollama** is a free program that downloads models and runs them on your computer. It also acts as a small **server**: a program that waits for requests and answers them.
+- The **`openai` Python package** is a ready-made piece of code for sending requests to a model and reading the replies. Despite the name, it can talk to any server that speaks the same language. Ollama does, at the address `http://localhost:11434/v1/`. `localhost` means "this computer", and 11434 is the door number (the **port**) Ollama listens on.
+
+## Set up Python and a project folder
+
+If you do not have Python yet, download it from [python.org](https://www.python.org/downloads/) and install it. Then open a terminal (on Windows, PowerShell or Command Prompt) and type these lines one at a time.
+
+```bash
+mkdir call-a-model
+cd call-a-model
+python -m venv .venv
+```
+
+- `mkdir call-a-model` makes a new folder for this project.
+- `cd call-a-model` moves you into it.
+- `python -m venv .venv` makes a **virtual environment**: a private copy of Python in a folder called `.venv`, so packages for this project do not mix with others. If `python` is not found on macOS or Linux, type `python3` instead.
+
+Now switch the virtual environment on. This is called **activating** it. Use the line for your system:
+
+```bash
+# macOS or Linux
+source .venv/bin/activate
+```
+
+```bash
+# Windows, Command Prompt
+.venv\Scripts\activate.bat
+```
+
+```bash
+# Windows, PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Most terminals then show `(.venv)` at the start of the line. If PowerShell refuses to run the script, the Python docs say you may need to allow it once with `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
+
+Finally, install the package:
+
+```bash
+pip install openai
+```
+
+`pip` is Python's installer. It downloads the `openai` package into your virtual environment. Each time you open a new terminal for this project, `cd` into the folder and activate again.
+
+## Get a model with Ollama
+
+Download Ollama for your system from [ollama.com/download](https://ollama.com/download) and open it. On Linux, the install command from Ollama's own page is:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+On Linux, if Ollama is not already running, start it with `ollama serve` in its own terminal window. On macOS and Windows, opening the app starts it.
+
+Now download the model. **Pulling** a model means downloading it to your computer:
+
+```bash
+ollama pull llama3.2
+```
+
+We picked `llama3.2` because the Ollama library page marks it as supporting **tools**, which you need later. Check that it works:
+
+```bash
+ollama run llama3.2 "Say hello in five words."
+```
+
+If a short reply appears, the model is ready. `ollama ls` lists the models you have downloaded.
+
+## Your first call
+
+Make a file called `first_call.py` in your project folder, using any text editor, and paste this in:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+
+messages = [
+    {"role": "system", "content": "You are a patient teacher. Answer in two short sentences."},
+    {"role": "user", "content": "What is a virtual environment in Python?"},
+]
+
+response = client.chat.completions.create(model="llama3.2", messages=messages)
+print(response.choices[0].message.content)
+```
+
+Run it from the terminal, with the virtual environment active:
+
+```bash
+python first_call.py
+```
+
+Here is what each part does.
+
+- `from openai import OpenAI` **imports** code. An import borrows a tool from a package, so you do not have to write it yourself. This line borrows `OpenAI` from the package you installed.
+- `client = OpenAI(...)` makes a **client**: the thing that sends your requests. `base_url` says where the server is. Ollama ignores the key, but its docs say the package still needs one, so any text works here.
+- `messages` is a list of dictionaries. Each one has a **role** (who is speaking) and **content** (what they said). `system` sets the rules for the whole chat. `user` is you. Replies from the model have the role `assistant`.
+- `client.chat.completions.create(...)` sends the whole list to the model and waits for the reply. `model` must match the name you pulled.
+- `response.choices[0].message.content` digs the reply text out of the answer. The answer holds a list called `choices`, and you want the first one, number 0.
+
+Example output (yours will be worded differently, because models do not give the same answer every time):
+
+```
+A virtual environment is a separate folder with its own copy of Python and its own packages.
+It keeps one project's packages from clashing with another's.
+```
+
+The first run can take a while, because Ollama loads the model into memory. Later runs are quicker.
+
+<Callout title="The model forgets between calls">
+The model does not remember your last script run. It only sees what is in `messages`. To have a conversation, you add the model's reply and your next question to the list, and send the whole list again. That is also why long chats cost more on paid services: everything is sent every time.
+</Callout>
+
+## Errors you will meet, and JSON
+
+What happens if Ollama is not running? Python stops with a long error message. You can catch it and print something helpful instead, using **try** and **except**. Python runs the lines under `try`. If one of them raises the kind of error named after `except`, Python skips the rest of the `try` lines and runs the `except` lines instead.
+
+Save this as `safe_call.py`:
+
+```python
+import openai
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+
+messages = [
+    {"role": "user", "content": "Give me one tip for learning Python."},
+]
+
+try:
+    response = client.chat.completions.create(model="llama3.2", messages=messages)
+    print(response.choices[0].message.content)
+except openai.APIConnectionError:
+    print("Could not reach the model. Is Ollama running?")
+except openai.APIStatusError as error:
+    print("The server answered with an error, code", error.status_code)
+    print("Check the model name, and that you pulled it with: ollama pull llama3.2")
+```
+
+The package's README names these two errors. `APIConnectionError` means nothing answered at that address, so the fix is to start Ollama. `APIStatusError` means the server answered but refused the request, and `error.status_code` is the number it sent back. Quit Ollama and run the script to see your message. The package retries a few times before giving up, so it may take a moment.
+
+Now **JSON**. JSON (JavaScript Object Notation) is a way of writing data as text, so programs can send it to each other. It looks almost exactly like Python dictionaries and lists:
+
+```
+{"city": "Paris", "days": 3}
+```
+
+Behind the scenes, your `messages` list travels to Ollama as JSON. You mostly do not see it, with one exception: when a model asks for a tool, it sends the inputs as a JSON string. Python's built-in `json` module turns that text into a dictionary with `json.loads(text)`. If the text is not valid JSON, it raises `json.JSONDecodeError`, which you can catch with `try` and `except` like any other error.
+
+## One real tool call
+
+The lesson [Agents and tool use](../../rag-agents/agents-and-tool-use/) describes a loop: the model asks for a tool, your code runs it, the result goes back, and the model continues. Here is that loop for real.
+
+The important point: **the model only asks. Your code decides whether to run anything, and runs it.** The model never touches your computer.
+
+Save this as `weather_tool.py`. It is longer, so read the walk-through below it.
+
+```python
+import json
+import openai
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+MODEL = "llama3.2"
+MAX_STEPS = 5
+
+
+def get_weather(city):
+    # Made-up data for practice. A real tool would ask a weather service.
+    pretend_weather = {"paris": "18 C and cloudy", "delhi": "31 C and sunny"}
+    return pretend_weather.get(city.lower(), "No weather data for that city.")
+
+
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Get today's weather for one city. Use it when the user asks about the weather.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {"type": "string", "description": "The city name, for example Paris"},
+                },
+                "required": ["city"],
+            },
+        },
+    }
+]
+
+
+def run_tool(name, arguments_text):
+    try:
+        arguments = json.loads(arguments_text)
+    except json.JSONDecodeError:
+        return "Error: the arguments were not valid JSON."
+    if name == "get_weather":
+        return get_weather(arguments.get("city", ""))
+    return "Error: there is no tool called " + name
+
+
+def ask(question):
+    messages = [{"role": "user", "content": question}]
+    for step in range(MAX_STEPS):
+        response = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+        reply = response.choices[0].message
+
+        if not reply.tool_calls:
+            return reply.content
+
+        # Keep the model's request in the conversation, so it sees what it asked for.
+        requests = []
+        for call in reply.tool_calls:
+            requests.append({
+                "id": call.id,
+                "type": "function",
+                "function": {"name": call.function.name, "arguments": call.function.arguments},
+            })
+        messages.append({"role": "assistant", "content": reply.content, "tool_calls": requests})
+
+        # Run each requested tool in our code, and send the result back.
+        for call in reply.tool_calls:
+            print("Model asks for:", call.function.name, call.function.arguments)
+            result = run_tool(call.function.name, call.function.arguments)
+            print("Our code returns:", result)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+
+    return "Stopped: no final answer after " + str(MAX_STEPS) + " steps."
+
+
+try:
+    print("Answer:", ask("What is the weather in Paris today?"))
+except openai.APIConnectionError:
+    print("Could not reach the model. Is Ollama running?")
+```
+
+Walk through it from the top.
+
+- **`get_weather`** is an ordinary function. Its data is made up, so do not plan a picnic with it.
+- **`tools`** describes the function to the model: its name, a description, and its inputs as a small **schema** (a description of what shape the data must have). Here: one input, `city`, which is text and is required. The model reads only this description, never your code, so the description is what makes it choose well.
+- **`run_tool`** turns the model's JSON text into a dictionary, then calls the matching function. If the JSON is broken or the tool name is unknown, it returns an error message instead of crashing. The OpenAI reference warns that models do not always produce valid JSON, so this check matters.
+- **`ask`** is the loop. `range(MAX_STEPS)` counts 0, 1, 2, 3, 4, so the loop runs at most five times. Each time it sends the conversation plus `tools=tools`.
+- If the reply has no `tool_calls`, the model has answered, and `ask` returns the text.
+- If it has `tool_calls`, the script first adds the model's request to `messages` as an `assistant` message. Then, for each request, it runs the tool and adds the result with the role `tool`. The `tool_call_id` links each result to the request it answers.
+- **`MAX_STEPS`** is the **step limit**. A confused model could keep asking for tools forever. On a paid service, every step costs money. The limit makes sure the script always stops.
+
+Example output (yours will differ):
+
+```
+Model asks for: get_weather {"city": "Paris"}
+Our code returns: 18 C and cloudy
+Answer: It is 18 C and cloudy in Paris today.
+```
+
+Try a question that needs no tool, such as "What is 2 plus 2?". The model should answer straight away. Then try a city that is not in the made-up data, and see how the model handles "No weather data".
+
+Small models sometimes get tool calls wrong: they may skip the tool or invent an argument. That is normal. A larger model usually does better, at the cost of more memory and time.
+
+<Deep title="Use the same script with a hosted provider">
+
+Several companies run large models on their own servers and offer an OpenAI-compatible endpoint. Check your provider's documentation for three things: the **base URL**, how to get an **API key** (a secret password for your account), and the **model names** they offer.
+
+Never type the key into your script. Put it in a file called `.env` in your project folder. The `openai` package reads two names by itself: `OPENAI_API_KEY` and `OPENAI_BASE_URL`. These names come from the package, not the provider, so use them even if your provider is not OpenAI.
+
+```
+OPENAI_API_KEY=paste-your-key-here
+OPENAI_BASE_URL=https://the-address-from-your-provider/v1
+```
+
+Install the small package that reads `.env` files:
+
+```bash
+pip install python-dotenv
+```
+
+Then change the top of your script:
+
+```python
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+client = OpenAI()
+MODEL = "a-model-name-from-your-provider"
+```
+
+`load_dotenv()` copies the lines from `.env` into the environment, and `OpenAI()` with nothing inside reads the key and address from there. Use `MODEL` wherever the script names the model.
+
+Before your first commit, add a line `.env` to your `.gitignore` file (add `.venv` too), so git never saves the key. If a key does leak, revoke it on the provider's site first, as in [Your toolkit](../your-toolkit-notebooks-colab-and-git/).
+
+</Deep>
+
+<Callout kind="cost" title="Hosted models charge per token">
+Ollama on your own computer is free. Hosted providers charge for every token you send and receive, and a tool loop resends the whole conversation each step. See [Where the tokens go](../../cost/where-the-tokens-go/) before you run a loop on a paid account.
+</Callout>
+
+## What to remember
+
+- Ollama runs a model on your computer and answers at `http://localhost:11434/v1/`. The `openai` package can talk to it by changing `base_url`.
+- A call sends a list of messages, each with a role and content, and the reply text is in `response.choices[0].message.content`.
+- `import` borrows code. `try` and `except` catch an error and let you print a helpful message instead of crashing.
+- In a tool call, the model only asks. Your code checks the request, runs the function, and sends the result back with the role `tool`. A step limit makes sure the loop stops.
+- Keys live in `.env`, never in code, and `.env` goes in `.gitignore`.
+
+Next: [Prompting and structured output](../../llm/prompting-and-structured-output/) to get answers in the shape you need, and [Agents and tool use](../../rag-agents/agents-and-tool-use/) to see the full loop and its guardrails.

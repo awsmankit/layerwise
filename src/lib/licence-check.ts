@@ -54,7 +54,7 @@ export const MODELS: { id: ModelId; label: string; note: string }[] = [
 ];
 
 export const USES: { id: UseId; label: string }[] = [
-  { id: 'learn', label: 'A learning or school project, results not shared' },
+  { id: 'learn', label: 'A learning or personal project, results not shared' },
   { id: 'product', label: 'A commercial product or paid service (weights stay private)' },
   { id: 'publish', label: 'Publishing the fine-tuned weights for anyone to download' },
 ];
@@ -103,7 +103,7 @@ function datasetFindings(d: DatasetId, use: UseId): Finding[] {
       ];
     case 'research-only':
       return use === 'learn'
-        ? [f('check', 'Is your project "research"?', 'A school project may or may not count. Read the exact definition in the licence you hold.', 'A generic example: no real text to cite')]
+        ? [f('check', 'Is your project "research"?', 'A personal project may or may not count. Read the exact definition in the licence you hold.', 'A generic example: no real text to cite')]
         : [f('stop', 'Research-only licences exclude products and, usually, redistribution', 'A licence limited to research use does not grant commercial use. If the words say research only, a product or public release needs the owner\'s written permission.', 'A generic example: check the exact words')];
     case 'scraped':
       return [

@@ -4,7 +4,7 @@ track: start
 level: basic
 order: 6
 summary: Pictures and sounds can be turned into numbers, just like words. See how one kind of AI can answer questions about a photo, turn speech into text and back, and draw pictures from a description.
-updated: 2026-11-12
+updated: 2026-11-30
 sources:
   - label: "An Image is Worth 16x16 Words, Vision Transformer (Dosovitskiy et al., 2020)"
     url: https://arxiv.org/abs/2010.11929
@@ -92,11 +92,11 @@ At each step, your description guides the cleaning. After many steps, a clear pi
 - Searching your phone's photos for "beach" without ever labelling them.
 - Live captions on videos and video calls.
 - An app that describes a photo aloud for someone who cannot see.
-- Snapping a homework question and asking for help to understand it.
+- Snapping a page from a manual and asking for help to understand it.
 
 ## It can misread a picture
 
-An AI that sees can still get things wrong. A blurry photo, odd lighting or a strange angle can fool it. It might misread a number in your homework.
+An AI that sees can still get things wrong. A blurry photo, odd lighting or a strange angle can fool it. It might misread a number in a document.
 
 It sounds just as sure when it is wrong. So check anything that matters.
 
@@ -104,15 +104,15 @@ It sounds just as sure when it is wrong. So check anything that matters.
 
 AI can also make pictures, videos and voices of things that never happened. A **deepfake** is a fake that looks or sounds like a real person. Some are just for fun, but others are made to trick people.
 
-A fake voice message can sound just like someone you know. If something seems shocking or odd, stop and check before you share it. Ask a trusted adult if you are not sure.
+A fake voice message can sound just like someone you know. If something seems shocking or odd, stop and check before you share it. Call the person on a number you already know if you are not sure.
 
 ## Ask before you upload
 
-Photos you upload may be kept by the company behind the AI. So do not upload photos of other people without asking them first. That includes friends, family and classmates.
+Photos you upload may be kept by the company behind the AI. So do not upload photos of other people without asking them first. That includes friends, family and colleagues.
 
-Also avoid photos that show your face, your school badge or your address.
+Also avoid photos that show your face, your work badge or your address.
 
-<Deep title="For grown-ups: vision encoders, patch embeddings and diffusion">
+<Deep title="Going deeper: vision encoders, patch embeddings and diffusion">
 
 A vision transformer splits an image into fixed-size patches, often 14 or 16 pixels square. Each patch is flattened and passed through a learned linear layer to give a **patch embedding**, and a position embedding is added so the model knows where the patch sat. A transformer **vision encoder** then processes the patches together. In vision-language models such as LLaVA, a small projection maps the encoder's outputs into the language model's token-embedding space, so image tokens sit in the same sequence as text tokens. More pixels means more patches, which means more tokens and more cost.
 
@@ -124,7 +124,7 @@ Speech models such as Whisper turn audio into a log-Mel spectrogram, an image-li
 
 ## Want to go further?
 
-[Multimodal models](../../foundations/multimodal-models/) explains all of this in more depth. It is written for older learners.
+[Multimodal models](../../foundations/multimodal-models/) explains all of this in more depth. It goes deeper, with the maths.
 
 Next: [Computers that decide and plan](../computers-that-decide-and-plan/), where a computer makes choices with rules, questions and looking ahead.
 

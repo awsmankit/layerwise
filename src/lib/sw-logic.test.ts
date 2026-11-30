@@ -3,14 +3,19 @@ import {
   budgetTrimCount,
   cacheNames,
   classify,
+  clickTarget,
   evictionList,
   extractAssetUrls,
   extractFontUrls,
   extractImportUrls,
   isCacheableResponse,
+  localIso,
   normaliseBase,
+  notificationFor,
   pathKey,
+  pickFact,
   shellPages,
+  shouldNotify,
   staleCacheNames,
 } from './sw-logic.js';
 
@@ -33,15 +38,15 @@ describe('base path', () => {
 });
 
 describe('cache names', () => {
-  it('include the release, so a new release gets new caches', () => {
-    expect(cacheNames('2.2.0').pages).toBe('layerwise-v2.2.0-pages');
-    expect(cacheNames('2.2.0').pages).not.toBe(cacheNames('2.3.0').pages);
+  it('do not include the release, so saved pages survive a new release', () => {
+    expect(cacheNames()).toEqual({ pages: 'layerwise-pages', assets: 'layerwise-assets', data: 'layerwise-data' });
   });
 
-  it('removes the caches of other releases and nothing that is not ours', () => {
-    const all = [...Object.values(cacheNames('2.1.0')), ...Object.values(cacheNames('2.2.0')), 'other-app-v1', 'workbox-precache'];
-    expect(staleCacheNames(all, '2.2.0').sort()).toEqual(Object.values(cacheNames('2.1.0')).sort());
-    expect(staleCacheNames(Object.values(cacheNames('2.2.0')), '2.2.0')).toEqual([]);
+  it('removes the per-release caches of older releases, keeps the current ones and anything that is not ours', () => {
+    const old = ['layerwise-v2.1.0-pages', 'layerwise-v2.1.0-assets', 'layerwise-v2.1.0-data'];
+    const all = [...old, ...Object.values(cacheNames()), 'lw-notify', 'other-app-v1', 'workbox-precache'];
+    expect(staleCacheNames(all).sort()).toEqual(old.sort());
+    expect(staleCacheNames([...Object.values(cacheNames()), 'lw-notify'])).toEqual([]);
   });
 });
 
@@ -62,6 +67,7 @@ describe('classify', () => {
     expect(classify(req('/layerwise/search.json'))).toBe('data');
     expect(classify(req('/layerwise/search.json?v=2'))).toBe('data');
     expect(classify(req('/layerwise/rss.xml', { mode: 'navigate' }))).toBe('data');
+    expect(classify(req('/layerwise/share-data.json'))).toBe('data');
   });
 
   it('leaves everything else to the browser', () => {
@@ -166,5 +172,48 @@ describe('finding what a page needs', () => {
     expect(extractImportUrls(js, 'https://a.test/layerwise/_astro/main.js').sort()).toEqual(
       ['https://a.test/layerwise/_astro/a.1.js', 'https://a.test/layerwise/_astro/b.2.js', 'https://a.test/layerwise/c.3.js', 'https://a.test/layerwise/_astro/d.4.js'].sort(),
     );
+  });
+});
+
+describe('daily notification', () => {
+  const facts = { '2026-11-29': { text: 'A', label: 'a' }, '2026-11-30': { text: 'B', label: 'b' }, '2026-12-02': { text: 'D', label: 'd' } };
+
+  it('uses the device’s own calendar day, once a day', () => {
+    expect(localIso(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(shouldNotify(null, '2026-11-30')).toBe(true);
+    expect(shouldNotify('2026-11-29', '2026-11-30')).toBe(true);
+    expect(shouldNotify('2026-11-30', '2026-11-30')).toBe(false);
+  });
+
+  it('picks today’s fact, else the latest before today, else the first, else none', () => {
+    expect(pickFact(facts, '2026-11-30')?.text).toBe('B');
+    expect(pickFact(facts, '2026-12-01')?.text).toBe('B');
+    expect(pickFact(facts, '2026-01-01')?.text).toBe('A');
+    expect(pickFact({}, '2026-11-30')).toBeNull();
+    expect(pickFact(null, '2026-11-30')).toBeNull();
+  });
+
+  it('builds the notification, with the lesson only when there is one under the base', () => {
+    const n = notificationFor({ text: 'B', label: 'b' }, { title: 'Tokens', url: '/layerwise/learn/a/b/' }, '/layerwise/');
+    expect(n.title).toBe('Fun fact of the day');
+    expect(n.options).toEqual({
+      body: 'B\nContinue: Tokens',
+      tag: 'daily-card',
+      icon: '/layerwise/icons/icon-192.png',
+      data: { url: '/layerwise/share/', continueUrl: '/layerwise/learn/a/b/' },
+      actions: [{ action: 'continue', title: 'Continue lesson' }],
+    });
+    const plain = notificationFor(null, { title: 'Evil', url: 'https://evil.example/' }, '/layerwise/');
+    expect(plain.options.body).toBe('Today’s card is ready.');
+    expect(plain.options.actions).toEqual([]);
+    expect(plain.options.data.continueUrl).toBeNull();
+  });
+
+  it('opens the lesson for the continue action and the Daily card otherwise, never outside the base', () => {
+    const data = { url: '/layerwise/share/', continueUrl: '/layerwise/learn/a/b/' };
+    expect(clickTarget('continue', data, '/layerwise/')).toBe('/layerwise/learn/a/b/');
+    expect(clickTarget('', data, '/layerwise/')).toBe('/layerwise/share/');
+    expect(clickTarget('', { url: 'https://evil.example/' }, '/layerwise/')).toBe('/layerwise/share/');
+    expect(clickTarget('', null, '/')).toBe('/share/');
   });
 });

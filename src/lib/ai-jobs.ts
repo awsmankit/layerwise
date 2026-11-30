@@ -41,7 +41,7 @@ export interface Role {
   skills: SkillId[];
   /** What they do all day, in two short sentences. */
   day: string;
-  /** How to start, for someone at school. */
+  /** How to start, for someone starting out. */
   start: string;
   /** A Layerwise lesson that fits, as a site path. */
   lesson?: { label: string; href: string };
@@ -167,7 +167,6 @@ export const ROLES: Role[] = [
     skills: ['people', 'writing', 'field', 'careful'],
     day: 'Plans lessons, teaches, marks work and helps each student. Decides when a tool helps learning and when it gets in the way.',
     start: 'Explain something you know to a younger friend. Notice what worked. That is teaching practice.',
-    lesson: { label: 'AI and school', href: '../../responsible/ai-and-school/' },
     checked:
       'US Bureau of Labor Statistics, high school teachers: typically a bachelor\'s degree, public school teachers need a state certification or licence, and employment projected to show "little or no change" from 2025 to 2035. The page says "Teachers must be comfortable with using and learning new technology". It does not mention AI.',
     sources: [

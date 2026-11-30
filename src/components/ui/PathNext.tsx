@@ -4,6 +4,18 @@ import { paths, type PathId } from '../../data/paths';
 
 export type LessonIndex = Record<string, { title: string; href: string }>;
 
+/** Only the lessons PathNext can link to from this lesson: the step after it in any path. */
+export function lessonsAfter(current: string, lessons: LessonIndex): LessonIndex {
+  const out: LessonIndex = {};
+  for (const { steps } of Object.values(paths)) {
+    steps.forEach((s, i) => {
+      const n = steps[i + 1];
+      if (s.kind === 'lesson' && s.key === current && n?.kind === 'lesson' && lessons[n.key]) out[n.key] = lessons[n.key];
+    });
+  }
+  return out;
+}
+
 /**
  * Keeps a learner on the path they chose. Shown on lesson pages when the
  * saved path includes this lesson: "step n of m", and the next step, which

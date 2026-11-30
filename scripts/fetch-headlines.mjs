@@ -2,12 +2,13 @@
 /**
  * Fetches the official feeds in feed-sources.mjs and writes src/data/headlines.json,
  * which the News page lists. Runs daily in the deploy workflow, and by hand with
- * `npm run headlines`. A source that fails keeps its previous entries, and if every
- * source fails the existing file is left alone, so a bad day never blanks the page.
+ * `npm run headlines`. A source that fails keeps its previous entries from the committed
+ * file (in CI that is the last commit, not the last run), and if more than half the sources
+ * fail the existing file is left alone, so a bad day never thins out the page.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { sources } from './feed-sources.mjs';
-import { parseFeed, pick, windowDays } from './feed-lib.mjs';
+import { mostFailed, parseFeed, pick, windowDays } from './feed-lib.mjs';
 
 const OUT = new URL('../src/data/headlines.json', import.meta.url);
 const UA = 'LayerwiseHeadlines/1.0 (+https://github.com/awsmankit/layerwise)';
@@ -53,8 +54,8 @@ for (const [s, r] of results) {
   }
 }
 
-if (failed.length === sources.length) {
-  console.error('Every feed failed; keeping the existing headlines.\n' + failed.join('\n'));
+if (mostFailed(failed.length, sources.length)) {
+  console.error('Most feeds failed; keeping the existing headlines.\n' + failed.join('\n'));
   process.exit(0);
 }
 
