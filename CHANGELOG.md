@@ -8,6 +8,17 @@ Versions follow [semantic versioning](https://semver.org/), read for a learning 
 - **Minor**: new lessons, labs, tools or features.
 - **Patch**: fixes and small corrections (wording, links, layout, accessibility).
 
+## [3.1.0] - 2026-11-30: Hands-on lessons, a Maths path and running agents safely
+
+The core lessons on prompting, evals and RAG now build real, runnable scripts on top of the Call a model from Python setup, a new lesson covers how an agent safely acts for you, and the 27 maths lessons now form their own path on the roadmap.
+
+- Prompting, evals, RAG from scratch, chunking and LangChain/LangGraph now have complete scripts you can run with a local model, plus Try it tasks, common mistakes and what to remember.
+- New lesson: running agents safely, on short-lived scoped credentials, sandboxes (containers, gVisor, microVMs) and payments the person has approved.
+- Updated: MCP Apps and a complete MCP server example, writing and vetting Agent Skills, METR’s time horizon with a transcript grader, and the MXFP4 and NVFP4 4-bit formats.
+- A new Maths path, shown on the roadmap as a side path after first code; side paths now sit under the step they branch from.
+
+**At this release:** 193 lessons in 18 topics, 24 practice labs, 880 glossary terms.
+
 ## [3.0.0] - 2026-11-30: A clear route from first steps to building agents
 
 The site is now for adults, from total beginner to engineer, and the home page is one numbered route: AI basics, first code, how models work, building with LLMs, building agents, then running AI in production, with specialist branches. Two new lessons take you from reading about agents to calling a real model and defending an agent from prompt injection.
@@ -348,6 +359,7 @@ Animated AI engineering lessons, games and tools, covering AWS, Azure and Google
 
 **At this release:** 44 lessons in 12 topics, 0 practice labs, 79 glossary terms.
 
+[3.1.0]: https://github.com/awsmankit/layerwise/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/awsmankit/layerwise/compare/v2.18.0...v3.0.0
 [2.18.0]: https://github.com/awsmankit/layerwise/compare/v2.17.0...v2.18.0
 [2.17.0]: https://github.com/awsmankit/layerwise/compare/v2.16.0...v2.17.0

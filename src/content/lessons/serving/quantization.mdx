@@ -4,7 +4,7 @@ track: serving
 level: advanced
 order: 3
 summary: Storing weights in fewer bits to save memory and speed up generation, and how to check what it costs you in quality.
-updated: 2026-11-27
+updated: 2026-11-30
 sources:
   - label: "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers (Frantar et al., 2022)"
     url: https://arxiv.org/abs/2210.17323
@@ -12,6 +12,10 @@ sources:
     url: https://arxiv.org/abs/2306.00978
   - label: "A Survey of Quantization Methods for Efficient Neural Network Inference (Gholami et al., 2021)"
     url: https://arxiv.org/abs/2103.13630
+  - label: "OCP Microscaling Formats (MX) Specification, version 1.0 (Open Compute Project, September 2023)"
+    url: https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf
+  - label: "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference (NVIDIA Technical Blog, 24 June 2025)"
+    url: https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/
 ---
 
 import ModelMemory from '../../../components/viz/ModelMemory.tsx';
@@ -30,8 +34,10 @@ Weight memory is parameters times bytes per parameter. For an 8-billion-paramete
 | BF16 or FP16 | 2 | 16 GB |
 | INT8 | 1 | 8 GB |
 | INT4 | 0.5 | 4 GB |
+| MXFP4 (4-bit float, one scale per 32 weights) | about 0.53 (4.25 bits) | 4.25 GB |
+| NVFP4 (4-bit float, one scale per 16 weights) | about 0.56 (4.5 bits) | 4.5 GB |
 
-Real files are slightly larger because of scales and other metadata. Change the precision below and compare with device memory.
+Real files are slightly larger because of scales and other metadata. The two FP4 rows already include their block scales; the next section explains them. Change the precision below and compare with device memory.
 
 <ModelMemory initialModel="8B" client:visible />
 
@@ -53,6 +59,29 @@ Real files are slightly larger because of scales and other metadata. Change the 
 Simple rounding uses a **scale factor**: the largest weight sets how far apart the allowed levels are. Try it below with eight example weights, one of them unusually large.
 
 <QuantLevels client:visible />
+
+## Four-bit floats: MXFP4 and NVFP4
+
+INT4 gives 16 evenly spaced levels. A **4-bit float** (FP4) spends its bits differently: 1 sign bit, 2 exponent bits and 1 mantissa bit, a layout written **E2M1**. Its only values are 0, 0.5, 1, 1.5, 2, 3, 4 and 6, plus their negatives. The steps are fine near zero and wide near the top, so small values keep more detail than large ones.
+
+Six is the largest value, so real weights must be scaled first. Both formats do this with **block scaling**: weights are cut into short blocks, and each block shares one scale. A block of small weights gets a small scale, so one large weight elsewhere does not crush it.
+
+- **MXFP4** comes from the OCP Microscaling (MX) specification, version 1.0, published in September 2023 by AMD, Arm, Intel, Meta, Microsoft, NVIDIA and Qualcomm. A block is 32 FP4 values sharing one 8-bit scale of type **E8M0**, which can only be a power of two. That is 32 × 4 + 8 = 136 bits per block, or 4.25 bits per weight.
+- **NVFP4** is NVIDIA's format, described on its blog in June 2025. A block is 16 FP4 values sharing a scale in FP8 (E4M3), which can be any value FP8 can hold, not only a power of two. A second FP32 scale covers the whole tensor. That is about 4.5 bits per weight. NVIDIA says the smaller block gives "twice as many opportunities to match the local dynamic range of the data", and that NVFP4 cuts memory by about 3.5 times against FP16 and about 1.8 times against FP8. It runs natively on its Blackwell GPUs.
+
+A worked example, with eight made-up weights in one block: 0.02, −0.11, 0.05, 0.30, −0.07, 0.01, 0.18, −0.24. The largest is 0.30, and 0.30 ÷ 6 = 0.05. One simple choice is the next power of two up, 0.0625, so no weight goes past 6 (the MX specification leaves the method for choosing a scale to each implementation). Divide each weight by 0.0625, round to the nearest FP4 value, and multiply back:
+
+| Weight | ÷ 0.0625 | Nearest FP4 | Stored as |
+|---|---|---|---|
+| 0.02 | 0.32 | 0.5 | 0.03125 |
+| −0.11 | −1.76 | −2 | −0.125 |
+| 0.30 | 4.8 | 4 | 0.25 |
+| 0.18 | 2.88 | 3 | 0.1875 |
+| 0.01 | 0.16 | 0 | 0 |
+
+The big weight lost the most in absolute terms, because the gap between 4 and 6 is wide, and the tiny one became zero. That is the precision you pay for the memory.
+
+The usual checks still apply. NVIDIA reports "1% or less accuracy degradation" on key language modelling tasks for one model, DeepSeek-R1-0528, against FP8. That is a vendor's result on its own model; run your own evals, and check that your hardware and serving engine support the format.
 
 ## What to check before you ship one
 

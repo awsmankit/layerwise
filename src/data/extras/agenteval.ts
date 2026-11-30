@@ -40,6 +40,17 @@ export const extras_agenteval: Record<string, Extra> = {
         answer: 1,
         why: 'pass^k is the probability that all k trials succeed, so it measures consistency. pass@k only asks for one success in k tries, which suits cases where a person picks the good answer.',
       },
+      {
+        q: 'METR reports that a model has a time horizon of two hours. What does that mean?',
+        options: [
+          'It can work on any task for two hours without stopping',
+          'It succeeds about half the time on tasks that take skilled people about two hours',
+          'It finishes two-hour tasks correctly every time',
+          'It answers in under two hours on average',
+        ],
+        answer: 1,
+        why: 'The time horizon is the human task length at which the model succeeds 50% of the time. It is not a reliability guarantee, and METR’s tasks are mostly software and research work.',
+      },
     ],
   },
 };

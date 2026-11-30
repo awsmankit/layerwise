@@ -3,15 +3,30 @@ title: RAG from scratch
 track: rag-agents
 level: basic
 order: 1
-summary: Retrieval-augmented generation in two pipelines and forty lines of code, plus what it does not fix.
-updated: 2026-10-26
+summary: Retrieval-augmented generation in two pipelines, then a real one you run on your own computer with Ollama, with citations, an honest "I don't know", and what it does not fix.
+updated: 2026-11-30
 sources:
   - label: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)"
     url: https://arxiv.org/abs/2005.11401
+  - label: "Ollama docs: Embeddings (cosine similarity, same model for indexing and queries; read 30 November 2026)"
+    url: https://docs.ollama.com/capabilities/embeddings
+  - label: "Ollama docs: OpenAI compatibility (/v1/embeddings and /v1/chat/completions fields)"
+    url: https://docs.ollama.com/api/openai-compatibility
+  - label: "Ollama library: embeddinggemma (size, context window, version needed)"
+    url: https://ollama.com/library/embeddinggemma
+  - label: "OpenAI API reference: Embeddings (request and response shape)"
+    url: https://developers.openai.com/api/reference/resources/embeddings
+  - label: "OpenAI Python library: API list (client.embeddings.create)"
+    url: https://github.com/openai/openai-python/blob/main/api.md
+  - label: "NumPy docs: numpy.linalg.norm"
+    url: https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html
+  - label: "NumPy docs: numpy.argsort"
+    url: https://numpy.org/doc/stable/reference/generated/numpy.argsort.html
 ---
 
 import PipelineFlow from '../../../components/viz/PipelineFlow.tsx';
 import Callout from '../../../components/ui/Callout.astro';
+import Deep from '../../../components/ui/Deep.astro';
 
 A language model only knows what it saw in training and what you put in the prompt. **Retrieval-augmented generation** (RAG) bridges that gap: find the passages that matter for this question, put them in the prompt, and ask the model to answer from them.
 
@@ -77,6 +92,156 @@ def answer(question, chunks, vectors, embed, generate):
 
 For a few thousand chunks this is enough. Beyond that you use an approximate nearest-neighbour index in a vector database or a search engine with vector support.
 
+## Build a real one on your computer
+
+The sketch above leaves `embed` and `generate` blank. Now fill them in with real models, using the same setup as [Call a model from Python](../../skills/call-a-model-from-python/): Ollama running on your computer, and the `openai` Python package pointed at it. If you have not done that lesson, do its setup steps first.
+
+You need two models:
+
+- An **embedding model** turns text into a vector: a list of numbers that stands for its meaning, so texts about similar things get similar numbers. We use `embeddinggemma`. Its Ollama library page lists it as a 622 MB download with 300 million parameters, and says it needs Ollama v0.11.10 or later.
+- A **chat model** writes the answer. We use `llama3.2`, as before.
+
+In your project folder, with the virtual environment active, run:
+
+```bash
+ollama pull embeddinggemma
+ollama pull llama3.2
+pip install openai numpy
+```
+
+**NumPy** is the standard Python package for working with lists of numbers quickly. You will use four small pieces of it, explained in a box after the code.
+
+Ollama's OpenAI-compatible endpoint accepts embedding requests at `/v1/embeddings`, and its docs list `model` and `input` (one string or a list of strings) as supported. So the same `client` that chats can also embed.
+
+### The script
+
+Save this as `rag.py`. The five documents are a made-up example: short help pages for an online shop.
+
+```python
+import numpy as np
+import openai
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+EMBED_MODEL = "embeddinggemma"
+CHAT_MODEL = "llama3.2"
+
+# Example documents for a made-up online shop.
+documents = [
+    {"source": "returns.md", "text": "You can return unused items within 30 days of delivery for a full refund. Items marked final sale cannot be returned."},
+    {"source": "shipping.md", "text": "Standard delivery takes 3 to 5 working days. Express delivery arrives the next working day and costs 9 euros."},
+    {"source": "warranty.md", "text": "Electronics have a two-year warranty. It covers faults from manufacturing, not accidental damage such as a dropped phone."},
+    {"source": "support.md", "text": "The support team answers live chat from 9:00 to 18:00, Monday to Friday. Email replies take up to two working days."},
+    {"source": "loyalty.md", "text": "Loyalty club members earn one point for every euro they spend. 100 points can be swapped for a 5 euro voucher."},
+]
+
+
+def embed(texts):
+    response = client.embeddings.create(model=EMBED_MODEL, input=texts)
+    rows = sorted(response.data, key=lambda item: item.index)
+    vectors = np.array([item.embedding for item in rows])
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+
+def search(question, doc_vectors, k=2):
+    q = embed([question])[0]
+    scores = doc_vectors @ q
+    top = np.argsort(-scores)[:k]
+    return [(documents[i], float(scores[i])) for i in top]
+
+
+def answer(question, doc_vectors):
+    hits = search(question, doc_vectors)
+    for doc, score in hits:
+        print(f"  retrieved {doc['source']} (score {score:.2f})")
+
+    passages = "\n\n".join(f"[{doc['source']}]\n{doc['text']}" for doc, _ in hits)
+    messages = [
+        {"role": "system", "content": (
+            "Answer using only the passages you are given. "
+            "After each fact, cite its source in square brackets, for example [returns.md]. "
+            "If the passages do not contain the answer, reply exactly: "
+            "I don't know from these documents."
+        )},
+        {"role": "user", "content": f"<passages>\n{passages}\n</passages>\n\nQuestion: {question}"},
+    ]
+    response = client.chat.completions.create(model=CHAT_MODEL, messages=messages, temperature=0)
+    return response.choices[0].message.content
+
+
+try:
+    doc_vectors = embed([d["text"] for d in documents])
+    for question in ["Can I send back headphones I bought last week?", "Do you deliver to Canada?"]:
+        print("Question:", question)
+        print("Answer:", answer(question, doc_vectors))
+        print()
+except openai.APIConnectionError:
+    print("Could not reach the model. Is Ollama running?")
+except openai.APIStatusError as error:
+    print("The server answered with an error, code", error.status_code)
+    print("Did you pull both models? ollama pull embeddinggemma and ollama pull llama3.2")
+```
+
+Run it with `python rag.py`.
+
+### Walk through it
+
+- **`embed`** sends a list of texts to the embedding model in one request and gets one vector per text back. Each item in `response.data` carries an `index` saying which input it belongs to, so the code sorts by it to be safe. The last line scales every vector to length 1. After that, multiplying two vectors together gives their **cosine similarity**: a score that is 1 when two vectors point the same way and lower the less alike they are. Ollama's docs recommend cosine similarity for most search uses.
+- **Indexing** is the line `doc_vectors = embed(...)`. It runs once, before any question. In a real system you would save these vectors so you do not pay to embed the same documents again.
+- **`search`** embeds the question with the same model, scores it against every document, and returns the top `k` with their scores. Ollama's docs say to use the same embedding model for indexing and for queries; vectors from different models cannot be compared.
+- **`answer`** builds the prompt. Each passage goes in with its file name in square brackets, so the model has something to cite. The system message gives three rules: use only the passages, cite after each fact, and say a fixed sentence when the answer is missing. `temperature=0` (listed as supported in Ollama's compatibility docs) makes the wording less random, which helps when you compare runs.
+- The `try` and `except` lines are the same error handling as in the earlier lesson. A wrong or missing model name usually shows up as `APIStatusError`.
+
+For each question the script first prints the two files it retrieved and their scores, then the answer.
+
+Example output for the first question (yours will be worded differently):
+
+```
+Answer: Yes. Unused items can be returned within 30 days of delivery for a full refund [returns.md].
+```
+
+### When the answer is not in the documents
+
+The second question, "Do you deliver to Canada?", is a test you should always run. None of the five documents mentions countries. Look at what happens:
+
+1. **Search still returns two documents.** Nearest-neighbour search always returns the k closest vectors, even when none of them is close. Here `shipping.md` will probably come back, because it is about delivery. Nearest does not mean relevant.
+2. **Compare the scores** printed for the two questions. The best match for the Canada question should score lower than the best match for the headphones question. That gap is a clue, but the exact numbers depend on the embedding model, so look at your own before trusting any cut-off.
+3. **The model has to say no.** With the system message above, a good answer is "I don't know from these documents." Small models sometimes ignore that rule and answer from what they learned in training, for example by guessing that the shop ships worldwide. That is why you test with questions you know are not covered.
+
+Example output for the second question, when the model follows the rule:
+
+```
+Answer: I don't know from these documents.
+```
+
+If yours invents an answer instead, try making the rule the last line of the user message too, or a larger model. Then rerun the same questions to check the fix.
+
+<Callout title="The four pieces of NumPy used here">
+`np.array(list_of_lists)` turns Python lists into a table of numbers, one row per text. `np.linalg.norm(vectors, axis=1, keepdims=True)` measures the length of each row; `axis=1` means "per row", and `keepdims=True` keeps the result shaped so the division works row by row. `doc_vectors @ q` multiplies every row by the question vector at once, giving one score per document. `np.argsort(-scores)` returns the positions that would sort the scores from smallest to largest; the minus sign flips that, so the best score comes first, and `[:k]` keeps the first k.
+</Callout>
+
+<Deep title="Use a hosted embedding model instead">
+
+The script works with any provider that offers an OpenAI-compatible embeddings endpoint. Put the key and address in `.env` and create the client with `OpenAI()`, exactly as in the hosted section of [Call a model from Python](../../skills/call-a-model-from-python/). Then set `EMBED_MODEL` and `CHAT_MODEL` to model names from your provider's documentation. OpenAI's own API reference, for example, lists `text-embedding-3-small` and `text-embedding-3-large`.
+
+Two things change. Hosted providers charge per token for embeddings as well as for chat, so save your document vectors instead of embedding them on every run. And the documents leave your computer, so check you are allowed to send them.
+
+</Deep>
+
+## Common mistakes
+
+- **Mixing embedding models.** Documents embedded with one model and questions with another give meaningless scores. If you change the model, embed all the documents again.
+- **Trusting the top result.** Search always returns something. Print the scores and the retrieved text while you build, and test questions your documents do not answer.
+- **Passages without labels.** If the prompt does not say where each passage came from, the model cannot cite it, and you cannot check the answer.
+- **Not checking the citations.** A model can cite a file it was never shown. Compare the names in brackets with the files you actually retrieved.
+- **Embedding whole long documents.** The embeddinggemma library page lists a 2K context window, and one vector for a long document blurs many topics together. Split documents into chunks first; the [next lesson](../chunking-and-retrieval-quality/) shows how.
+
+## Try it
+
+1. **Add a document.** Write a sixth help page of your own, such as `gift-cards.md`, and ask a question only it can answer. Check that it is retrieved and cited.
+2. **Check the citations in code.** After the answer comes back, find every name in square brackets (hint: `re.findall(r"\[([^\]]+)\]", text)`) and print a warning for any that is not one of the retrieved sources.
+3. **Change k.** Ask "How long does express delivery take, and when can I chat with support?", which needs two documents. Try `k=1`, then `k=2`, then `k=5`. Watch which facts the answer loses or gains, and how much longer the prompt gets.
+
 ## Why teams choose RAG
 
 - Knowledge updates by re-indexing, with no training.
@@ -93,6 +258,13 @@ If retrieval misses the right passage, the model will either say it does not kno
 2. Index a small slice of the data and check what comes back before scaling up.
 3. Instruct the model to say "I don't know" when the passages do not help.
 4. Return sources with every answer.
+
+## What to remember
+
+- RAG is two pipelines: index your documents once (embed and store), then for each question embed it, find the nearest passages and put them in the prompt.
+- An embedding model and a chat model are separate. Use the same embedding model for documents and questions.
+- Label each passage with its source, ask the model to cite, and check that the citations match what you retrieved.
+- Search always returns k results, relevant or not. Test with questions your documents cannot answer, and make "I don't know" an allowed answer.
 
 ## Go deeper
 

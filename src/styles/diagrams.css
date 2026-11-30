@@ -250,10 +250,12 @@
   margin: 0;
   font-size: 1.1rem;
 }
-.eco-cmd {
+.eco-card .eco-cmd {
   white-space: pre-wrap;
   font-size: 0.8rem;
   margin: 0;
+  /* lesson code blocks force a light background, so use the normal text colour */
+  color: var(--ink);
 }
 .eco-card .btn {
   align-self: flex-start;

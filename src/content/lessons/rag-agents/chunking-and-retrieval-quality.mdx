@@ -3,17 +3,24 @@ title: Chunking and retrieval quality
 track: rag-agents
 level: intermediate
 order: 2
-summary: Most RAG failures are retrieval failures. How to choose chunks, combine search methods, and measure what comes back.
-updated: 2026-10-26
+summary: Most RAG failures are retrieval failures. How to choose chunks, combine search methods, and measure what comes back, with a chunker and a recall at 5 test you can run.
+updated: 2026-11-30
 sources:
   - label: "Okapi BM25 overview (Robertson and Zaragoza)"
     url: https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf
   - label: "Lost in the Middle (Liu et al., 2023)"
     url: https://arxiv.org/abs/2307.03172
+  - label: "Ollama docs: Embeddings (same model for indexing and queries)"
+    url: https://docs.ollama.com/capabilities/embeddings
+  - label: "NumPy docs: numpy.argsort"
+    url: https://numpy.org/doc/stable/reference/generated/numpy.argsort.html
+  - label: "Python docs: Sorting techniques (sorts are stable)"
+    url: https://docs.python.org/3/howto/sorting.html
 ---
 
 import Disclosure from '../../../components/viz/Disclosure.tsx';
 import Callout from '../../../components/ui/Callout.astro';
+import Deep from '../../../components/ui/Deep.astro';
 import ChunkSizes from '../../../components/viz/ChunkSizes.tsx';
 
 When a RAG system gives a poor answer, people usually blame the model and reach for a bigger one. In practice the passage that contained the answer is often not in the prompt at all. Improving retrieval is usually the highest-value work.
@@ -54,6 +61,169 @@ If recall at 5 is 0.7, then for 30 per cent of questions the right passage was n
 
 </Disclosure>
 
+## Try it in code: a chunker and recall at 5
+
+Rules are easier to trust once you have watched them work. The script below does three things on a small example: it splits a document into chunks with **overlap** (each chunk repeats the last few words of the one before), runs a search for ten labelled questions, and reports recall at 5 for several chunk sizes. It needs only Python, no model and no packages, so it runs anywhere.
+
+The document is a made-up example: a short staff handbook. Each question is labelled with a short phrase from the passage that answers it, not with a chunk number. A chunk counts as a hit if it contains the whole phrase. Labelling with text means you can change the chunking and keep the same labels.
+
+Save it as `chunk_eval.py` and run `python chunk_eval.py`.
+
+```python
+import re
+
+# Example handbook for a made-up company. In real use, load your own documents.
+HANDBOOK = """
+Working hours. Our core hours are 10:00 to 16:00, Monday to Friday. Outside core hours you can
+start and finish when it suits you, as long as you work 37.5 hours a week. Tell your manager if
+you plan to work a weekend, because the building alarm is set from Saturday morning.
+
+Holidays. Everyone gets 25 days of paid holiday a year, plus public holidays. You can carry up to
+5 unused days into the next year, but they must be used by the end of March. Book holiday in the
+HR portal at least two weeks ahead for anything longer than three days.
+
+Sick leave. If you are ill, message your manager before 10:00 on the first day. For absences
+longer than seven calendar days you need a note from a doctor. Sick days do not count against
+your holiday allowance.
+
+Expenses. Submit receipts in the expenses app within 60 days of spending the money. Train travel
+is standard class unless the journey is longer than four hours. Hotel stays are capped at 150 euros
+a night in capital cities and 110 euros elsewhere. Meals while travelling are refunded up to
+40 euros a day.
+
+Equipment. New starters receive a laptop and a monitor on their first day. You may take the laptop
+home, but you must lock the screen when you step away. Report a lost or stolen device to the IT
+desk within 24 hours by calling extension 4400.
+
+Learning. Each person has a learning budget of 1,000 euros a year for courses, books and
+conferences. Ask your manager to approve a course before you pay for it. Unused budget does not
+roll over into the next year.
+"""
+
+# Each question is labelled with a short phrase from the passage that answers it.
+# Labelling with text, not chunk numbers, lets you re-chunk without re-labelling.
+QUESTIONS = [
+    ("What are the core working hours?", "10:00 to 16:00"),
+    ("How many days of paid holiday do I get?", "25 days of paid holiday"),
+    ("How many unused holiday days can I carry over?", "carry up to 5 unused days"),
+    ("When do I need a doctor's note for sick leave?", "longer than seven calendar days"),
+    ("What is the hotel limit in a capital city?", "150 euros a night"),
+    ("How much can I claim for meals when travelling?", "up to 40 euros a day"),
+    ("Who do I call if my laptop is stolen?", "extension 4400"),
+    ("What is the yearly learning budget?", "1,000 euros a year"),
+    ("Does unused learning budget roll over?", "does not roll over"),
+    ("How long do I have to submit receipts?", "within 60 days"),
+]
+
+
+def chunk_words(text, size, overlap):
+    """Split text into chunks of `size` words; each chunk repeats the last `overlap` words of the one before."""
+    if not 0 <= overlap < size:
+        raise ValueError("overlap must be at least 0 and smaller than size")
+    words = text.split()
+    step = size - overlap
+    chunks = []
+    for start in range(0, len(words), step):
+        chunks.append(" ".join(words[start:start + size]))
+        if start + size >= len(words):
+            break
+    return chunks
+
+
+STOP = {"what", "when", "does", "much", "many", "have", "that", "with", "your", "from", "the", "how", "can", "who", "get"}
+
+
+def keywords(text):
+    return {w for w in re.findall(r"[a-z0-9']+", text.lower()) if len(w) > 2 and w not in STOP}
+
+
+def search(question, chunks, k):
+    """A toy keyword search: score each chunk by how many question words it contains."""
+    q = keywords(question)
+    scores = [len(q & keywords(c)) for c in chunks]
+    order = sorted(range(len(chunks)), key=lambda i: -scores[i])
+    return [chunks[i] for i in order[:k]]
+
+
+def recall_at_k(chunks, k=5, show_misses=False):
+    found = 0
+    for question, answer_text in QUESTIONS:
+        top = search(question, chunks, k)
+        if any(answer_text in c for c in top):
+            found += 1
+        elif show_misses:
+            whole = any(answer_text in c for c in chunks)
+            reason = "ranked below the top k" if whole else "answer split across two chunks"
+            print(f"  miss: {question} ({reason})")
+    return found / len(QUESTIONS)
+
+
+print("size  overlap  chunks  recall@5  words sent per question")
+for size, overlap in [(15, 0), (15, 5), (40, 0), (40, 10), (120, 0)]:
+    chunks = chunk_words(HANDBOOK, size, overlap)
+    sent = sum(len(c.split()) for q, _ in QUESTIONS for c in search(q, chunks, 5)) / len(QUESTIONS)
+    print(f"{size:>4}  {overlap:>7}  {len(chunks):>6}  {recall_at_k(chunks):>8.2f}  {sent:>6.0f}")
+
+print()
+print("Misses with 15-word chunks and no overlap:")
+recall_at_k(chunk_words(HANDBOOK, 15, 0), show_misses=True)
+```
+
+### How it works
+
+- **`chunk_words`** splits on spaces into words, then takes `size` words at a time. Each new chunk starts `size - overlap` words after the last one, so neighbouring chunks share `overlap` words. The check at the top stops an overlap as large as the chunk, which would never move forward.
+- **`search`** is a toy keyword search. It keeps question words longer than two letters that are not in a small list of common words, and scores each chunk by how many of them it contains. Python's `sorted` keeps equal scores in their original order, so ties go to the earlier chunk. Real keyword search uses BM25, which also weighs rare words more; this toy is only here so the script runs without any model.
+- **`recall_at_k`** counts the questions whose answer phrase appears in at least one of the top k chunks. With `show_misses=True` it also says why each miss happened: the phrase exists in some chunk but ranked too low, or no chunk contains the whole phrase because a boundary cut it in two.
+- **Words sent per question** adds up the length of the five chunks returned, averaged over the questions. That is roughly what each answer would cost you in prompt length.
+
+### What it prints
+
+This is the output from running the script exactly as written (the handbook is 281 words):
+
+```
+size  overlap  chunks  recall@5  words sent per question
+  15        0      19      0.70      74
+  15        5      28      0.80      74
+  40        0       8      0.90     200
+  40       10      10      1.00     191
+ 120        0       3      1.00     281
+
+Misses with 15-word chunks and no overlap:
+  miss: How much can I claim for meals when travelling? (answer split across two chunks)
+  miss: Who do I call if my laptop is stolen? (ranked below the top k)
+  miss: How long do I have to submit receipts? (answer split across two chunks)
+```
+
+### The trade-offs it shows
+
+- **Small chunks are cheap but fragile.** With 15-word chunks the prompt gets only about 74 words, but two of the three misses are answers that a chunk boundary cut in half. No search method can find a phrase that no longer exists in one piece.
+- **Overlap repairs cut answers.** Five words of overlap lifted recall from 0.70 to 0.80 at the same prompt length. The price is more chunks to embed and store: 28 instead of 19.
+- **Not every miss is a chunking problem.** The stolen laptop question failed because other chunks mention "laptop" more, not because of a cut. That kind of miss needs better search (vector search, hybrid search or a reranker), not different chunks.
+- **Bigger chunks raise recall and cost.** 40-word chunks with 10 words of overlap found every answer, but each question now sends about 191 words.
+- **Watch for a recall that means nothing.** With 120-word chunks there are only three chunks, so "top 5" returns the whole handbook every time. Recall is 1.00 because nothing was filtered out. Always look at recall next to how much text you send.
+
+These numbers come from one tiny example with a toy search. They show the shape of the trade-offs, not the right size for your documents. Run the same test on your own documents and questions.
+
+<Deep title="Measure vector search instead of keyword search">
+
+To test real embeddings, keep everything else and replace `search` with this version. It uses the `embed` function and `client` from [RAG from scratch](../rag-from-scratch/), so copy those in, add `import numpy as np` at the top, and have Ollama running.
+
+```python
+vector_cache = {}
+
+
+def search(question, chunks, k):
+    key = tuple(chunks)
+    if key not in vector_cache:          # embed each chunking once, not once per question
+        vector_cache[key] = embed(chunks)
+    scores = vector_cache[key] @ embed([question])[0]
+    return [chunks[i] for i in np.argsort(-scores)[:k]]
+```
+
+Use the same embedding model for chunks and questions, as Ollama's docs advise. Expect different misses from the keyword version: vector search may find the stolen laptop and miss something else.
+
+</Deep>
+
 ## Symptoms and where to look
 
 | Symptom | Where to look |
@@ -68,6 +238,20 @@ If recall at 5 is 0.7, then for 30 per cent of questions the right passage was n
 <Callout title="Keep a failure log">
 Every bad answer is a labelled test case. Record the question, what should have been retrieved, and what was. Within a few weeks that log is your retrieval eval set.
 </Callout>
+
+## Try it
+
+1. **Change the labelled set.** Add three questions of your own about the handbook, with their answer phrases, and rerun. Then add one question the handbook cannot answer. What should recall do with it, and how would you leave it out of the count?
+2. **Split on structure first.** Make one chunk per section by splitting on blank lines: `[" ".join(p.split()) for p in HANDBOOK.split("\n\n") if p.strip()]`. The `" ".join(p.split())` part turns line breaks into spaces, so the answer phrases still match. Compare its row with the fixed-size rows, at k=5 and at k=2. What does the k=5 result tell you, given how many chunks there are?
+3. **Change k.** Run recall at 1, 3 and 5 for 40-word chunks. How much recall do you lose by sending fewer chunks, and how many words do you save?
+
+## What to remember
+
+- Most bad RAG answers start with retrieval: the passage with the answer never reached the prompt.
+- Split on structure first, keep titles and headings with each chunk, and use overlap where a split falls inside a thought.
+- Measure recall at k on labelled questions before you look at answers, and label with the answer text so you can re-chunk freely.
+- Read recall together with how much text you send. Bigger chunks and bigger k raise recall and cost together.
+- Ask why each miss happened: a boundary cut the answer, or the search ranked it too low. The fixes are different.
 
 ## Go deeper
 

@@ -1,6 +1,6 @@
 import { pair } from '../lib/palette';
 
-export type PathId = 'newcomer' | 'coder' | 'student' | 'builder' | 'agents' | 'practitioner' | 'device' | 'responsible' | 'infra';
+export type PathId = 'newcomer' | 'coder' | 'student' | 'builder' | 'agents' | 'practitioner' | 'device' | 'responsible' | 'infra' | 'maths';
 
 export type Step =
   | { kind: 'lesson'; key: string }
@@ -196,6 +196,7 @@ export const paths: Record<PathId, LearningPath> = {
       { kind: 'lesson', key: 'rag-agents/choosing-an-agent-architecture' },
       { kind: 'lesson', key: 'evals/defending-agents-from-prompt-injection' },
       { kind: 'lesson', key: 'systems/human-in-the-loop-design' },
+      { kind: 'lesson', key: 'rag-agents/running-agents-safely' },
       { kind: 'lesson', key: 'evals/llm-as-judge-pitfalls' },
       { kind: 'lesson', key: 'evals/evaluating-agents' },
       { kind: 'lesson', key: 'rag-agents/computer-use-and-browser-agents' },
@@ -350,6 +351,46 @@ export const paths: Record<PathId, LearningPath> = {
       { kind: 'lesson', key: 'local/self-hosting-vs-api-economics' },
       { kind: 'lesson', key: 'cloud/cloud-security-and-networking-for-ai' },
       { kind: 'lesson', key: 'local/private-and-air-gapped-ai' },
+    ],
+  },
+  maths: {
+    id: 'maths',
+    title: 'I want the maths behind AI',
+    who: 'You can write a little Python and want to understand the maths inside models, one idea at a time, with small examples you can run.',
+    short: 'Slopes, probability, matrices',
+    promise: 'Slopes and gradients, probability, matrices, losses and distributions, built up step by step with worked numbers, up to the maths behind training and sampling.',
+    ...pair('red'),
+    icon: 'maths',
+    after: 'coder',
+    assumes: ['start/using-ai-without-getting-burned'],
+    steps: [
+      { kind: 'lesson', key: 'maths/softmax-and-probabilities' },
+      { kind: 'lesson', key: 'maths/derivatives-and-slopes' },
+      { kind: 'lesson', key: 'maths/gradient-descent-by-hand' },
+      { kind: 'lesson', key: 'maths/matrices-as-layers' },
+      { kind: 'lesson', key: 'maths/cross-entropy-and-logs' },
+      { kind: 'lesson', key: 'maths/bayes-and-conditional-probability' },
+      { kind: 'lesson', key: 'maths/integration-from-the-start' },
+      { kind: 'lesson', key: 'maths/partial-derivatives-and-gradients' },
+      { kind: 'lesson', key: 'maths/the-sigmoid-and-logistic-regression' },
+      { kind: 'lesson', key: 'maths/expectation-and-variance' },
+      { kind: 'lesson', key: 'maths/normal-distribution' },
+      { kind: 'lesson', key: 'maths/common-distributions' },
+      { kind: 'lesson', key: 'maths/maximum-likelihood' },
+      { kind: 'lesson', key: 'maths/entropy-and-kl-divergence' },
+      { kind: 'lesson', key: 'maths/sampling-and-temperature' },
+      { kind: 'lesson', key: 'maths/momentum-and-adam' },
+      { kind: 'lesson', key: 'maths/regularisation-and-penalties' },
+      { kind: 'lesson', key: 'maths/eigenvectors-and-pca' },
+      { kind: 'lesson', key: 'maths/svd-and-low-rank' },
+      { kind: 'lesson', key: 'maths/jacobians-and-hessians' },
+      { kind: 'lesson', key: 'maths/integration-area-under-curve' },
+      { kind: 'lesson', key: 'maths/confidence-intervals' },
+      { kind: 'lesson', key: 'maths/hypothesis-testing-and-p-values' },
+      { kind: 'lesson', key: 'maths/beta-and-updating-beliefs' },
+      { kind: 'lesson', key: 'maths/markov-chains' },
+      { kind: 'lesson', key: 'maths/elbo-and-variational-inference' },
+      { kind: 'lesson', key: 'maths/fourier-transform' },
     ],
   },
 };

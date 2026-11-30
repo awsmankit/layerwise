@@ -36,6 +36,23 @@ export const repoUrl = 'https://github.com/awsmankit/layerwise';
 
 export const releases: Release[] = [
   {
+    version: '3.1.0',
+    date: '2026-11-30',
+    title: 'Hands-on lessons, a Maths path and running agents safely',
+    summary: 'The core lessons on prompting, evals and RAG now build real, runnable scripts on top of the Call a model from Python setup, a new lesson covers how an agent safely acts for you, and the 27 maths lessons now form their own path on the roadmap.',
+    highlights: [
+      'Prompting, evals, RAG from scratch, chunking and LangChain/LangGraph now have complete scripts you can run with a local model, plus Try it tasks, common mistakes and what to remember.',
+      'New lesson: running agents safely, on short-lived scoped credentials, sandboxes (containers, gVisor, microVMs) and payments the person has approved.',
+      'Updated: MCP Apps and a complete MCP server example, writing and vetting Agent Skills, METR’s time horizon with a transcript grader, and the MXFP4 and NVFP4 4-bit formats.',
+      'A new Maths path, shown on the roadmap as a side path after first code; side paths now sit under the step they branch from.',
+    ],
+    tryIt: [
+      { label: 'Running agents safely', href: '/learn/rag-agents/running-agents-safely/' },
+      { label: 'RAG from scratch', href: '/learn/rag-agents/rag-from-scratch/' },
+    ],
+    stats: { lessons: 193, topics: 18, labs: 24, glossary: 880 },
+  },
+  {
     version: '3.0.0',
     date: '2026-11-30',
     title: 'A clear route from first steps to building agents',

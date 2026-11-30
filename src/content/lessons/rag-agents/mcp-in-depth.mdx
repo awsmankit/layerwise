@@ -4,7 +4,7 @@ track: rag-agents
 level: advanced
 order: 7
 summary: How the Model Context Protocol is put together, with one running example. The three roles, what a server can offer, stdio versus Streamable HTTP, what the 2026-07-28 revision changed, how sign-in works, and the security risks with a limit for each.
-updated: 2026-10-27
+updated: 2026-11-30
 sources:
   - label: "MCP specification, 2026-07-28 revision: overview"
     url: https://modelcontextprotocol.io/specification/2026-07-28
@@ -18,8 +18,16 @@ sources:
     url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
   - label: "The 2026-07-28 specification release (MCP blog)"
     url: https://blog.modelcontextprotocol.io/posts/2026-07-28/
-  - label: "Build an MCP server (official tutorial, Python SDK)"
+  - label: "Build an MCP server (official tutorial, Python SDK; read 30 November 2026)"
     url: https://modelcontextprotocol.io/docs/develop/build-server
+  - label: "MCP Python SDK (README: install and MCPServer quickstart)"
+    url: https://github.com/modelcontextprotocol/python-sdk
+  - label: "MCP Apps are live (MCP blog, 26 January 2026)"
+    url: https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/
+  - label: "MCP Apps guide (MCP docs)"
+    url: https://modelcontextprotocol.io/docs/extensions/apps
+  - label: "MCP Apps specification, 2026-01-26 version"
+    url: https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
 ---
 
 import McpTopology from '../../../components/viz/McpTopology.tsx';
@@ -78,6 +86,27 @@ Many clients and servers still use the earlier handshake. The spec says to probe
 
 <McpToolCall client:visible />
 
+## MCP Apps: tools that return an interface
+
+Most tools send back text. **MCP Apps** let a tool send back a small interactive page instead, such as a chart, a form or a dashboard, which the host shows inside the conversation. It is an **extension**: an optional add-on to the protocol that a host and a server each choose to support. The MCP blog announced it as an official extension on 26 January 2026.
+
+In the work assistant, `search_issues` could return a table you can sort and click through, instead of a long list in text.
+
+How it fits together, as the MCP Apps guide describes it:
+
+1. The tool's description carries a `_meta.ui.resourceUri` field that points to a resource whose address starts with `ui://`.
+2. The host fetches that resource from the server. It is an HTML page, usually with its JavaScript and CSS bundled in. The spec gives it the type `text/html;profile=mcp-app`.
+3. The host shows the page in a sandboxed **iframe**: a web page inside the host's page, with its powers cut down.
+4. The page and the host send each other JSON-RPC messages, the same message format MCP itself uses, through the browser's `postMessage`. The page can ask the host to call a tool on its server, and the host can push fresh results to the page.
+
+**What the sandbox stops.** The guide says the page cannot reach into the host's page, read the host's cookies or local storage, or navigate the host's page. The spec adds a network rule. A server can declare a **content security policy** (CSP: the list of outside addresses a page may load from or connect to). If it declares none, the host must use a restrictive default in which the page cannot connect anywhere, and a host must never allow a domain the server did not declare. A tool can also be marked for the app only. The host then leaves it out of the model's tool list, and rejects calls from the page to tools not marked for it.
+
+**When to use it.** The guide names five fits: exploring complex data, configuring something with many options, viewing rich media such as a PDF, watching live status, and working through items one at a time, such as triaging issues. If text does the job, keep text. Not every host supports the extension, so the spec says a server should give every tool with an interface a text-only fallback.
+
+<Callout title="The sandbox protects the host, not your decisions" kind="cost">
+The spec does not require the host to ask you before the page calls a tool. It says the host may block such calls or ask for approval. So treat a click in an app like a tool call from the model: keep the confirmation for anything that changes data, and enforce it on the server. Declare only the domains the page needs. Treat text the page shows from tool results as untrusted. The spec asks hosts to log the calls a page makes, and the blog's advice still holds: vet a server before you connect it.
+</Callout>
+
 ## Signing in
 
 Authorization is optional, and it depends on the transport.
@@ -117,27 +146,45 @@ A short checklist for the issue tracker:
 
 <Deep title="A server in a few lines">
 
-A sketch with the official Python SDK, as its docs show it in October 2026. Names change between SDK versions, so check the current docs.
+The notes half of the work assistant, with the official Python SDK as its docs show it in November 2026. The tutorial asks for Python 3.10 or higher and version 2.0.0 or higher of the SDK, whose server class is `MCPServer`. Install it in a virtual environment:
+
+```bash
+pip install "mcp[cli]"
+```
+
+Save this as `notes_server.py`. It reads `.md` files from a folder called `notes` in your home folder (an example location; change `NOTES` to suit).
 
 ```python
+from pathlib import Path
+
 from mcp.server import MCPServer
 
+NOTES = Path.home() / "notes"  # example: a folder of .md files
 mcp = MCPServer("notes")
+
 
 @mcp.tool()
 def search_notes(query: str) -> str:
-    """Search the notes folder for a phrase."""
-    ...  # read-only: look in the folder, return matches
+    """Search the notes folder for a phrase. Returns the names of matching notes."""
+    hits = [p.name for p in NOTES.glob("*.md") if query.lower() in p.read_text(encoding="utf-8").lower()]
+    return "\n".join(hits) or "No matches."
+
 
 @mcp.resource("notes://{name}")
 def read_note(name: str) -> str:
     """Return the text of one note."""
-    ...
+    path = (NOTES / name).resolve()
+    if path.parent != NOTES.resolve() or path.suffix != ".md":
+        raise ValueError("Only .md files directly inside the notes folder can be read.")
+    return path.read_text(encoding="utf-8")
+
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
 ```
 
-On stdio, never `print()` in a server: it writes to stdout and corrupts the messages.
+Both are read-only. The check in `read_note` matters: without it, a name such as `../private.md` would read a file outside the folder.
+
+On stdio, never `print()` in a server: it writes to stdout and corrupts the messages. Use the `logging` module, which writes to stderr.
 
 </Deep>

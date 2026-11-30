@@ -79,6 +79,17 @@ export const extrasEcosystem: Record<string, Extra> = {
         answer: 1,
         why: 'The lesson uses skills for repeatable know-how, with the instructions and scripts kept together and loaded when a task matches. An MCP server suits tools shared across several apps, and function calling stores nothing outside your application.',
       },
+      {
+        q: 'You have 40 skills installed. Before any task starts, which part of each skill is in the agent’s context?',
+        options: [
+          'Only its name and description',
+          'The whole SKILL.md body',
+          'Every file in scripts/ and references/',
+          'Nothing at all until you name the skill',
+        ],
+        answer: 0,
+        why: 'Progressive disclosure: the name and description, about 100 tokens, load at startup. The SKILL.md body loads when the skill is activated, and other files only when a task needs them.',
+      },
     ],
   },
   'start/one-question-all-the-way-through': {

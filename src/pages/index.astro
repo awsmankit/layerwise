@@ -85,7 +85,7 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
               </a>
               {side.length > 0 && (
                 <div class="lp-road-side">
-                  <p class="lp-road-or">Or branch off here:</p>
+                  <p class="lp-road-or">Side paths from here</p>
                   <ul>
                     {side.map((b) => (
                       <li>
@@ -93,8 +93,7 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
                           <span class="lp-plate"><TrackIcon name={b.icon} size={28} /></span>
                           <span class="lp-body">
                             <h3>{b.title}</h3>
-                            <p>{b.short}</p>
-                            <p class="lp-road-count">{b.count}</p>
+                            <p class="lp-road-count">{b.short} · {b.count}</p>
                           </span>
                         </a>
                       </li>

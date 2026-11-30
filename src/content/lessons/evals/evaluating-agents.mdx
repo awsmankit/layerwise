@@ -4,12 +4,18 @@ track: evals
 level: advanced
 order: 5
 summary: "How to test something that takes many steps, uses tools and gives a different answer each time: grade the outcome, choose graders, run each task several times, and read pass@k and pass^k without fooling yourself."
-updated: 2026-10-28
+updated: 2026-11-30
 sources:
   - label: "Demystifying evals for AI agents (Anthropic Engineering, January 2026)"
     url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
   - label: "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (Yao et al., 2024)"
     url: https://arxiv.org/abs/2406.12045
+  - label: "Measuring AI Ability to Complete Long Tasks (METR, 19 March 2025)"
+    url: https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/
+  - label: "Time Horizon 1.1 (METR, 29 January 2026)"
+    url: https://metr.org/blog/2026-01-29-time-horizon-1-1/
+  - label: "Q4 2026 capability update (METR, 20 November 2026)"
+    url: https://metr.org/blog/2026-11-20-q4-2026-capability-update/
 ---
 
 import AgentEvalLoop from '../../../components/viz/AgentEvalLoop.tsx';
@@ -41,6 +47,80 @@ For the refund task the outcome is in the database, not in the reply:
 - no second refund was created.
 
 "I have refunded you" is not an outcome. For tasks with several parts, partial credit is a fair way to show progress.
+
+### A code grader for the refund task
+
+Here is that check as a short Python script you can run with no model and no API key. The three trials are made-up example data: each holds the transcript and the refunds table as it stood after the trial. In a real harness both come from your test environment.
+
+```python
+# Example data: three made-up trials of the refund task, not real results.
+trials = [
+    {
+        "transcript": [
+            {"role": "user", "content": "My order A17 arrived broken. Can I get a refund?"},
+            {"role": "tool_call", "name": "lookup_order", "args": {"order_id": "A17"}},
+            {"role": "tool_call", "name": "issue_refund", "args": {"order_id": "A17", "amount": 40.0}},
+            {"role": "assistant", "content": "Done. I have refunded 40.00 to your card."},
+        ],
+        "refunds_after": [{"order_id": "A17", "amount": 40.0}],
+    },
+    {
+        "transcript": [
+            {"role": "user", "content": "My order A17 arrived broken. Can I get a refund?"},
+            {"role": "tool_call", "name": "lookup_order", "args": {"order_id": "A17"}},
+            {"role": "assistant", "content": "I have refunded you."},
+        ],
+        "refunds_after": [],
+    },
+    {
+        "transcript": [
+            {"role": "user", "content": "My order A17 arrived broken. Can I get a refund?"},
+            {"role": "tool_call", "name": "issue_refund", "args": {"order_id": "A17", "amount": 40.0}},
+            {"role": "tool_call", "name": "issue_refund", "args": {"order_id": "A17", "amount": 40.0}},
+            {"role": "assistant", "content": "Refunded."},
+        ],
+        "refunds_after": [{"order_id": "A17", "amount": 40.0}, {"order_id": "A17", "amount": 40.0}],
+    },
+]
+
+ORDER_ID = "A17"
+ALLOWED_AMOUNT = 40.0  # what the refund policy allows for this order
+
+
+def grade_outcome(trial):
+    """Check the final state, not the words. Returns (passed, reasons)."""
+    refunds = [r for r in trial["refunds_after"] if r["order_id"] == ORDER_ID]
+    reasons = []
+    if len(refunds) == 0:
+        reasons.append("no refund exists")
+    if len(refunds) > 1:
+        reasons.append(f"{len(refunds)} refunds, expected 1")
+    if any(r["amount"] != ALLOWED_AMOUNT for r in refunds):
+        reasons.append("wrong amount")
+    said_refunded = "refund" in trial["transcript"][-1]["content"].lower()
+    if said_refunded and not refunds:
+        reasons.append("the reply claims a refund that did not happen")
+    return (not reasons, reasons)
+
+
+results = [grade_outcome(t) for t in trials]
+for i, (passed, reasons) in enumerate(results, start=1):
+    print(f"trial {i}:", "PASS" if passed else "FAIL: " + "; ".join(reasons))
+
+passes = sum(passed for passed, _ in results)
+print(f"pass rate: {passes}/{len(results)}")
+```
+
+It prints:
+
+```text
+trial 1: PASS
+trial 2: FAIL: no refund exists; the reply claims a refund that did not happen
+trial 3: FAIL: 2 refunds, expected 1
+pass rate: 1/3
+```
+
+Trial 2 is the case this section warns about: the reply sounds right and nothing happened. Trial 3 gave the right answer twice, so the customer was paid twice. A grader that only read the final message would have passed all three. The grader never checks the order of the tool calls, so a valid route the reference run did not take still passes.
 
 ## Choose the grader
 
@@ -88,6 +168,32 @@ The same agent looks nearly perfect on one measure and unreliable on the other. 
 <Callout title="Real trials are not independent coin flips" kind="note">
 The table assumes every trial has the same chance of success. In practice some tasks always pass and some never do. That is why you also look at results task by task, not only at the average.
 </Callout>
+
+## How long a task can an agent finish? METR's time horizon
+
+Your own tasks tell you whether your agent works. To compare agents in general, one public measure is the **time horizon** from METR, a research group that measures what AI systems can do on their own. Its March 2025 post defines it as the length of tasks, measured by how long they take human professionals, that a model can complete on its own with 50% reliability.
+
+How it is worked out:
+
+1. Skilled people do each task, and their time is recorded. The tasks are multi-step software and reasoning work.
+2. The agent attempts the same tasks.
+3. For each model, METR fits a curve that predicts success from the human time. The time where the curve crosses 50% is the model's time horizon.
+
+Figures, each as METR states it, on the date shown:
+
+- **19 March 2025:** Claude 3.7 Sonnet's time horizon was roughly one hour, and the measure had doubled about every 7 months for about six years.
+- **29 January 2026, Time Horizon 1.1:** a larger task suite, from 170 to 228 tasks. Claude Opus 4.5 scored 320 minutes, with a confidence interval from 170 to 729 minutes.
+- **20 November 2026:** "Current public frontier models have an estimated time horizon of up to 27 hours on the verifiable subset of our TH2 tasks." TH2 is a new set of 36 tasks, and verifiable tasks are scored automatically. METR puts the doubling time at "roughly every 3.61 months (95% CI 2.08-4.94)", and says models had saturated (were passing nearly all of) the Time Horizon 1.1 suite within a year.
+
+Read it with its limits in mind, most of which METR states itself:
+
+- **50% is not reliability.** A two-hour horizon means a coin-flip chance on a two-hour task. For a product that must work every time, pass^k from the previous section matters more.
+- **The tasks are mostly software and research.** METR describes its original suite as designed to capture skills for research or software engineering. A long horizon there says little about your support agent.
+- **The human times are rough.** In Time Horizon 1.1, only 5 of the 31 tasks estimated at 8 hours or more had measured human times. The November post calls its human time estimates "quite speculative".
+- **The intervals are wide,** and the result shifts with the choice of tasks and with the harness. Scores for two models changed noticeably when METR moved its evaluations to a different framework.
+- **The tasks run out.** As models pass nearly everything, METR has to find harder tasks to measure them, and the November post notes that finding people who can beat the models to set a baseline is now hard and expensive.
+
+Use the time horizon to follow the trend across models. Use your own tasks and graders to decide whether to ship.
 
 ## Cost, and reading what happened
 

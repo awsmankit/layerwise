@@ -1,0 +1,302 @@
+---
+title: "Running agents safely: identity, sandboxes and payments"
+track: rag-agents
+level: advanced
+order: 4.68
+summary: "How an agent can act for a person without holding their keys: short-lived scoped credentials and token exchange, a throwaway sandbox for code and browsing, and payments that carry proof of what the person approved, worked through on a travel-booking agent."
+updated: 2026-11-30
+sources:
+  - label: "IETF draft-ietf-wimse-aims-01: AI Identity Management System (Internet-Draft, 2 November 2026)"
+    url: https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/
+  - label: "MCP specification 2026-07-28: Authorization"
+    url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+  - label: "RFC 8693: OAuth 2.0 Token Exchange (January 2020)"
+    url: https://www.rfc-editor.org/rfc/rfc8693.html
+  - label: "Agents Rule of Two: A Practical Approach to AI Agent Security (Meta AI, 31 October 2025)"
+    url: https://ai.meta.com/blog/practical-ai-agent-security/
+  - label: "gVisor documentation: What is gVisor?"
+    url: https://gvisor.dev/docs/
+  - label: "gVisor documentation: Security model"
+    url: https://gvisor.dev/docs/architecture_guide/security/
+  - label: "gVisor documentation: Docker quick start"
+    url: https://gvisor.dev/docs/user_guide/quick_start/docker/
+  - label: "Firecracker (project site)"
+    url: https://firecracker-microvm.github.io/
+  - label: "Docker docs: Docker Engine security"
+    url: https://docs.docker.com/engine/security/
+  - label: "Docker docs: docker container run reference"
+    url: https://docs.docker.com/reference/cli/docker/container/run/
+  - label: "Docker docs: None network driver"
+    url: https://docs.docker.com/engine/network/drivers/none/
+  - label: "Google: We’re donating Agent Payments Protocol to the FIDO Alliance (28 April 2026)"
+    url: https://blog.google/products-and-platforms/platforms/google-pay/agent-payments-protocol-fido-alliance/
+  - label: "AP2 documentation (overview)"
+    url: https://ap2-protocol.org/
+  - label: "AP2 documentation: Checkout Mandate"
+    url: https://ap2-protocol.org/ap2/checkout_mandate/
+  - label: "AP2 documentation: Payment Mandate"
+    url: https://ap2-protocol.org/ap2/payment_mandate/
+  - label: "AP2 documentation: Glossary"
+    url: https://ap2-protocol.org/glossary/
+  - label: "Agentic Commerce Protocol (ACP)"
+    url: https://www.agenticcommerce.dev/
+  - label: "x402"
+    url: https://www.x402.org/
+---
+
+import PipelineFlow from '../../../components/viz/PipelineFlow.tsx';
+import Callout from '../../../components/ui/Callout.astro';
+import Deep from '../../../components/ui/Deep.astro';
+
+An agent that logs in, runs code, books and pays for you can cost you money and data. This lesson covers the plumbing that makes that safe enough: **who** the agent is when it calls a service, **where** its code runs, and **how** a payment carries proof that the person agreed. As [Defending agents from prompt injection](../../evals/defending-agents-from-prompt-injection/) showed, assume the model will sometimes be fooled. These controls sit outside the model, so a fooled model still hits walls.
+
+## Part 1: identity and delegated authority
+
+### Why not just give the agent your password?
+
+The quickest way to let an agent use your airline account is to hand it your password or a long-lived API key (a secret string that never expires on its own). It works, and it is the wrong design:
+
+- **Too much power.** Your password can do everything you can do. The agent needs a small slice.
+- **Too long.** A key that lives for months is useful to a thief for months.
+- **No trail.** The service sees *you* doing everything, so nobody can tell later what the agent did.
+- **The model can leak it.** Anything in the model's context can be steered out by injected text.
+
+The IETF draft on agent identity, covered below, is blunt: "Static API keys are an antipattern for agent identity", and "The Large Language Model MUST NOT have access to an agent's credentials." Your code holds the keys; the model only asks for actions.
+
+### Scoped, short-lived credentials
+
+The better pattern is **delegated authority**: the person grants the agent a limited right, for a limited time, that services can check. In practice that is OAuth, the standard behind "Allow this app to..." consent screens. Three ideas carry the weight:
+
+- An **access token** is a temporary pass the agent shows instead of a password. It expires and can be revoked.
+- A **scope** names what the token allows, such as `bookings:create` (an example; each service defines its own). The person approves scopes on the consent screen.
+- An **audience** says which service the token is for. The email service should refuse a token meant for the booking service.
+
+Ask for one task's worth of scope, get a token that expires soon, and ask again when the task needs more. The MCP specification calls this **step-up** authorization: when a server answers `403` with `error="insufficient_scope"`, the client requests a new token with the larger set of scopes.
+
+### Token exchange: passing a narrower pass down the chain
+
+Agents often call a service that calls another service. Forwarding the person's original token down that chain gives every hop a pass that works everywhere the first one did.
+
+**Token exchange** (RFC 8693, January 2020) fixes this. A service swaps the token it received for a new one aimed at the next service, with its own scope. The incoming token goes in as `subject_token` ("the identity of the party on behalf of whom the request is being made"), an optional `actor_token` names the party doing the work, and `resource` or `audience` plus `scope` describe the new token.
+
+```text
+example: a token exchange request (form fields, before URL encoding)
+
+grant_type         = urn:ietf:params:oauth:grant-type:token-exchange
+subject_token      = <the traveller's access token>
+subject_token_type = urn:ietf:params:oauth:token-type:access_token
+actor_token        = <the booking agent's own credential>
+actor_token_type   = urn:ietf:params:oauth:token-type:jwt
+resource           = https://bookings.example.com/api
+scope              = bookings:create
+```
+
+The RFC separates **impersonation**, where the agent simply becomes the person, from **delegation**, where "principal A still has its own identity separate from B" and a JWT records the acting party in an `act` claim. For agents you want delegation, so logs show "booking agent, acting for Priya", not just "Priya".
+
+### MCP's authorization
+
+If your agent reaches tools through MCP over HTTP, the specification (version 2026-07-28) builds most of this in. [MCP in depth](../mcp-in-depth/) covers the flow; the parts that matter here:
+
+- The MCP server is an OAuth 2.1 **resource server**; tokens come from a separate authorization server after the person approves.
+- The client "MUST" send a `resource` parameter naming the MCP server it wants the token for (RFC 8707), and the server "MUST" check the token was issued for it.
+- **No passthrough.** If the MCP server calls an upstream API, it uses a separate token from that API's authorization server: it "MUST NOT pass through the token it received from the MCP client."
+
+### Agent identity at the IETF: WIMSE and AIMS
+
+The IETF's WIMSE working group (Workload Identity in Multi System Environments) works on narrowly scoped access for **workloads**, meaning running programs. Its document **draft-ietf-wimse-aims-01**, "AI Identity Management System", dated 2 November 2026, is an **Internet-Draft**: a working document that can change or be dropped, not a finished standard. It expires on 6 May 2027 unless replaced by a newer version.
+
+It invents no new protocol; it "proposes best practices for authentication and authorization of AI agent interactions" from existing standards. In plain words:
+
+- An agent is a workload with exactly one identifier and **short-lived** credentials bound to it.
+- Delegation uses OAuth: the token names the agent as the client and the person or system it acts for as the subject. Token exchange and other OAuth extensions carry authority across hops.
+- Tools should not forward tokens they received: "It is an anti-pattern for Tools to forward access tokens it received from the Agent to Services or Resources."
+- Approval clicked in the agent's own window is not enough on its own: the agent "MUST NOT treat local UI confirmation alone as sufficient authorization."
+- Logging ("a security control") and fast revocation are part of the design.
+
+## Part 2: sandboxes
+
+### What goes wrong when an agent runs code
+
+Agents that write and run code, or drive a browser (see [Computer use and browser agents](../computer-use-and-browser-agents/)), add a new risk: the code itself. It can delete files, read secrets from environment variables, fill the disk, loop forever or send data out. With prompt injection, an attacker may effectively be writing it. A **sandbox** is a place to run code where those mistakes cannot reach anything that matters.
+
+### Three levels of isolation
+
+| | Containers (Docker) | gVisor | microVMs (Firecracker) |
+|---|---|---|---|
+| How it isolates | Linux namespaces hide other processes; control groups limit resources | An "application kernel" written in Go answers the program's system calls itself | A tiny virtual machine with its own kernel, isolated by KVM (Linux's built-in virtual machine support) |
+| What the code talks to | The host's kernel, directly | gVisor's kernel, which "does not pass system calls through to the host kernel" | Its own guest kernel and "only 5 emulated devices" |
+| Start time | A normal process starts; no extra kernel to boot | "Fast startup", per the gVisor docs (no number given) | "Boot in &lt;125ms" |
+| Cost | No extra kernel or virtual machine per run | Lower footprint than a VM, but "higher per-system call overhead" and some Linux features missing | "&lt;5 MiB overhead per VM"; up to 150 microVMs per second per host |
+
+The trade is wall strength against start time and cost. A plain container is cheap, but the code shares the host's kernel; gVisor's security notes say kernel API bugs, though "readily fixed", are "the most common form of exploit". gVisor puts its own kernel in the way, at some speed and compatibility cost. A microVM gives each run its own kernel. Firecracker's site says it runs serverless functions and powers AWS Lambda. For untrusted, model-written code, use gVisor or a microVM; keep plain containers for code you wrote.
+
+### Rules for any sandbox
+
+1. **One sandbox per run.** Never reuse one between users or tasks; leftovers leak.
+2. **No secrets inside.** No API keys, no cookies, no logged-in sessions. If the code needs data, pass in only that data.
+3. **Network off, or an allow-list.** The default should be no network. If a task needs the web, route it through a proxy that only allows named domains.
+4. **Limits.** Memory, CPU, number of processes, disk and wall-clock time.
+5. **Throw it away.** Delete the sandbox when the run ends, success or failure.
+
+Here is that policy written as code. It is a sketch, not a hardened product: it builds a `docker run` command and pipes the code in, so nothing from your machine is mounted inside.
+
+```python
+# sketch: a sandbox policy as code. Needs Docker; runtime "runsc" needs gVisor installed.
+import subprocess
+import uuid
+
+POLICY = {
+    "image": "python:3.12-slim",
+    "runtime": "runsc",   # gVisor; set to None for Docker's default runtime
+    "memory": "512m",
+    "cpus": "1",
+    "pids": "128",        # caps how many processes the code can start
+    "seconds": 30,        # wall-clock limit for the whole run
+}
+
+def docker_command(policy, name):
+    cmd = ["docker", "run", "--rm", "-i", "--name", name,
+           "--network", "none",                    # no network at all
+           "--memory", policy["memory"], "--cpus", policy["cpus"],
+           "--pids-limit", policy["pids"],
+           "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=65536k",
+           "--security-opt", "no-new-privileges",
+           "--user", "65534:65534"]                # an unprivileged user, not root
+    if policy["runtime"]:
+        cmd += ["--runtime", policy["runtime"]]
+    return cmd + [policy["image"], "python", "-"]  # "python -" reads the program from stdin
+
+def run_untrusted(code, policy=POLICY):
+    name = f"agent-run-{uuid.uuid4().hex[:12]}"    # a fresh sandbox for every run
+    try:
+        done = subprocess.run(docker_command(policy, name), input=code,
+                              capture_output=True, text=True, timeout=policy["seconds"])
+        return done.returncode, done.stdout, done.stderr
+    except subprocess.TimeoutExpired:
+        subprocess.run(["docker", "kill", name], capture_output=True)  # stop it, --rm deletes it
+        return None, "", "stopped: time limit reached"
+
+print(run_untrusted("print(sum(range(10)))"))
+```
+
+`--rm` deletes the container when it exits. `--network none` leaves only the loopback device, so there is no way out. `--read-only` plus a small `--tmpfs` leaves one scratch folder that vanishes. No `-e` flags means no environment variables, so none of your keys go in. The time limit is enforced from outside, because hung code will not stop itself.
+
+<Callout title="The sandbox protects your machine, not the task">
+A sandbox keeps generated code away from your files and keys. It does nothing about the tools you hand the agent: a perfectly sandboxed browser, logged into your bank, is still logged into your bank. The identity and approval rules still apply.
+</Callout>
+
+## Part 3: payments and approvals
+
+### Why "the agent can pay" needs proof
+
+Payments assume a person clicking "buy" on a site they trust. When an agent clicks, the AP2 documentation names three open questions: **authorization** (did the person actually allow this?), **authenticity** (is this what they really wanted, or what injected text wanted?) and **accountability** (who answers when it goes wrong?). A merchant or bank cannot see the chat that led to the purchase. They need evidence they can check.
+
+### AP2 and mandates
+
+The **Agent Payments Protocol (AP2)** is an open protocol from Google for agents that pay. On 28 April 2026, Google announced it was donating AP2 to the FIDO Alliance, an industry body that writes open standards, so that AP2 stays "platform-agnostic and community-led". The same post announced AP2 v0.2 with "Human Not Present" payments: the agent pays later, on its own, within instructions approved in advance, such as buying limited-run tickets the moment they go on sale. A companion standard donated with it, Verifiable Intent (co-developed with Mastercard), keeps a tamper-proof log of what the person authorised.
+
+AP2's core idea is the **mandate**: a signed, checkable record of what the person agreed to. The documentation describes two kinds, each in two states:
+
+- A **Checkout Mandate** authorises completing a checkout: which merchants, which items. It goes to the merchant.
+- A **Payment Mandate** authorises paying for that checkout with a particular payment method. It goes to the credential provider (such as a digital wallet), the card network and the merchant's payment processor, who verify it.
+- An **open** mandate is "not yet bound to a particular action". It holds the person's limits: allowed merchants, required items, a budget, an allowed amount range, allowed payment methods, a date window.
+- A **closed** mandate is bound to one specific checkout and amount.
+
+The person approves mandates on a **trusted surface**: "a secure, non-agentic interface". *Non-agentic* is the point: the agent does not draw the consent screen, so injected text cannot rewrite what the person sees. Mandates are signed digital credentials, chained together, so the parties can check that the closed purchase fits inside the open limits the person approved.
+
+AP2 v0.2 is a pre-1.0 version, so expect the details to change.
+
+<Deep title="Two other agent payment protocols">
+
+- **ACP**, the Agentic Commerce Protocol, is "an open standard for programmatic commerce flows between buyers, AI agents, and businesses", created by Stripe and OpenAI and licensed Apache 2.0. OpenAI is its first adopter, in ChatGPT.
+- **x402** is "an open, neutral standard for internet-native payments" built on the HTTP status code 402 (Payment Required): a server answers an unpaid request with 402, and the client pays and retries.
+
+</Deep>
+
+### Limits and approvals in your own code
+
+Whatever the protocol, keep spending rules in code the model cannot edit. A sketch in the spirit of an open mandate (not AP2's format):
+
+```python
+# sketch: a spending rule checked in code, outside the model. Example values.
+from datetime import datetime, timezone
+
+APPROVED = {   # set by the person on a screen the agent does not draw
+    "merchants": {"example-air.com", "example-hotels.com"},
+    "currency": "EUR",
+    "max_total_minor": 120000,   # 1,200.00 EUR, in cents
+    "expires": datetime(2026, 12, 15, tzinfo=timezone.utc),
+}
+
+def decide(purchase, spent_minor, approved=APPROVED, now=None):
+    """Return 'allow', 'ask' (send to the person) or 'refuse'."""
+    now = now or datetime.now(timezone.utc)
+    if purchase["merchant"] not in approved["merchants"]:
+        return "refuse"
+    if purchase["currency"] != approved["currency"]:
+        return "refuse"
+    if now >= approved["expires"]:
+        return "ask"                                     # the approval ran out
+    if spent_minor + purchase["amount_minor"] > approved["max_total_minor"]:
+        return "ask"                                     # over budget
+    return "allow"
+
+now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+flight = {"merchant": "example-air.com", "currency": "EUR", "amount_minor": 42000}
+upgrade = {"merchant": "example-hotels.com", "currency": "EUR", "amount_minor": 30000}
+odd = {"merchant": "cheap-flights.example", "currency": "EUR", "amount_minor": 5000}
+print(decide(flight, spent_minor=0, now=now))         # allow
+print(decide(upgrade, spent_minor=96000, now=now))    # ask: 960 + 300 is over 1,200
+print(decide(odd, spent_minor=0, now=now))            # refuse
+```
+
+Amounts are whole cents, never floating-point euros, so the sums are exact. "Ask" goes to an approval step designed as in [Human-in-the-loop design](../../systems/human-in-the-loop-design/): show the exact merchant, amount and items, make the default "no", and do not let the agent mark it approved.
+
+## Worked example: a travel-booking agent
+
+Priya (an example user) asks: "Book me a flight to Lisbon on 12 December and three nights in a hotel near the centre, under 1,200 euros."
+
+Meta's Rule of Two post uses this very case: its "Travel Agent Assistant" has [A] and [B], so for [C] it requires "a human confirmation of any action, like making a reservation or paying a deposit". Here we also split the work so no step holds all three.
+
+<PipelineFlow
+  title="Travel agent: who can do what"
+  stages={[
+    { title: 'Research', detail: 'A fresh sandboxed browser reads airline and hotel pages and reviews. No login, no private data. Returns offer IDs and prices. [A] only.' },
+    { title: 'Choose', detail: 'Priya picks from the shortlist on the app’s own screen. Research text never reaches the booking step.' },
+    { title: 'Book', detail: 'A separate step books with a short-lived, narrowly scoped token and Priya’s traveller profile. [B] and [C], no untrusted text.' },
+    { title: 'Pay', detail: 'The spending rule checks merchant, currency, budget and date; Priya confirms on a trusted screen. The card stays in her wallet.' },
+  ]}
+  client:visible
+/>
+
+**Identity.** The agent has its own client identity with the airline and hotel. Priya approves the scopes on each provider's consent screen. Each booking call gets a token that lasts 15 minutes (an example choice), scoped to `bookings:create`, with that provider's booking API as its audience. If the hotel must call a partner, it exchanges the token for a narrower one. Priya's password is never in the system, and no token is in the model's context.
+
+**Sandbox.** The research browser runs in a fresh gVisor sandbox or microVM per task, with no saved cookies and a domain allow-list. If a review page carries hidden instructions, the worst it can do is distort the shortlist, which Priya then reads.
+
+**Payment.** Before anything is bought, Priya sets the limits: two merchants, 1,200 euros, valid until 15 December. The flight (420 euros) and hotel (3 nights at 180, so 540) total 960 euros, inside the limit, and still get a final confirmation, as Meta's post recommends for reservations and payments. When a later step offers a 300 euro room upgrade, 960 plus 300 is 1,260, over the limit, so it goes to Priya rather than through.
+
+**What an attacker can still do.** Text on a hotel page could make one hotel look best. It cannot add a merchant, raise the budget, read Priya's passport number or reach her card: none of those paths runs through the model.
+
+## A checklist
+
+- The agent has its own identity. Tokens are short-lived, scoped to one task, aimed at one service, never forwarded and never in the model's context.
+- Every run of model-written code gets a fresh gVisor or microVM sandbox with no secrets, no network by default, limits and deletion afterwards.
+- Spending rules live in code the model cannot change, with amounts in whole minor units.
+- The person approves on a screen the agent does not draw, seeing the exact merchant, amount and items.
+- Each session is scored against the Rule of Two; where all three meet, a person confirms.
+- Logs name both the agent and the person it acted for; access can be revoked fast.
+
+## What to remember
+
+- Give the agent its own identity and borrowed, narrow, short-lived authority, never a person's password. OAuth scopes, audiences and token exchange are the tools.
+- Keep credentials out of the model. It asks for actions; your code holds the keys.
+- Run untrusted code in a sandbox that is fresh, secret-free, offline by default, limited and thrown away. Stronger isolation (gVisor, microVMs) costs some speed and money.
+- A payment by an agent needs evidence of what the person approved. AP2's mandates are signed, checkable versions of "these merchants, up to this amount, until this date".
+- These controls work even when the model is fooled. That is the point.
+
+## Next
+
+- [Human-in-the-loop design](../../systems/human-in-the-loop-design/): approval screens people actually read.
+- [MCP in depth](../mcp-in-depth/): the authorization flow step by step.
+- [Computer use and browser agents](../computer-use-and-browser-agents/): where sandboxed browsing earns its keep.
+- [Defending agents from prompt injection](../../evals/defending-agents-from-prompt-injection/): design patterns that limit what a fooled model can do.

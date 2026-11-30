@@ -4,18 +4,26 @@ track: evals
 level: intermediate
 order: 1
 summary: How to know whether a generative AI feature works, and how to keep knowing when prompts, data and models change.
-updated: 2026-10-26
+updated: 2026-11-30
 sources:
   - label: "OpenAI Evals repository"
     url: https://github.com/openai/evals
   - label: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)"
     url: https://arxiv.org/abs/2306.05685
+  - label: "Ollama docs: OpenAI compatibility (supported fields, including temperature; read 30 November 2026)"
+    url: https://docs.ollama.com/api/openai-compatibility
+  - label: "OpenAI API reference: Chat Completions (temperature range and default)"
+    url: https://developers.openai.com/api/reference/resources/chat
+  - label: "Python tutorial: Input and Output (f-strings and format specifiers)"
+    url: https://docs.python.org/3/tutorial/inputoutput.html
 ---
 
 import Callout from '../../../components/ui/Callout.astro';
 import EvalLoop from '../../../components/viz/EvalLoop.tsx';
 
 An **eval** is a repeatable test for model behaviour. You cannot unit-test a model the way you test a function, because there is rarely one correct output. But you can still define what good looks like, score outputs against it, and notice when it gets worse.
+
+In this lesson you also build a real one: ten test messages, a script that sends each to a model and scores the answers, and a comparison of two prompts. It runs on your own computer, set up as in [Call a model from Python](../../skills/call-a-model-from-python/).
 
 ## Why you need one
 
@@ -29,6 +37,8 @@ Use actual user requests if you have them. A rule such as "must refuse" counts a
 
 <EvalLoop client:visible />
 
+Every eval has the same three parts. A **test case** is one input plus what a good answer looks like. A **test set** is a list of them. A **scorer** is the rule that compares the model's answer with the expected one and says pass or fail (or gives a number). The share of cases that pass is the **pass rate**.
+
 ## Ways to score
 
 | Method | Good for | Weakness |
@@ -41,7 +51,114 @@ Use actual user requests if you have them. A rule such as "must refuse" counts a
 
 Use the cheapest method that is faithful to what you care about, and combine several. A response can be valid JSON and still wrong.
 
+## A runnable example: ten cases, two prompts
+
+The task is the one from [Prompting and structured output](../../llm/prompting-and-structured-output/): sort a customer message into `billing`, `bug` or `question`. A category has one right answer, so an exact match is a faithful scorer.
+
+Use the project folder and virtual environment from [Call a model from Python](../../skills/call-a-model-from-python/), with Ollama running and `llama3.2` pulled. Save this as `eval_tickets.py`:
+
+```python
+import openai
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+MODEL = "llama3.2"
+
+# Example test set: ten made-up messages, each with the label a person chose.
+CASES = [
+    {"id": 1, "text": "I was charged twice this month.", "expected": "billing"},
+    {"id": 2, "text": "How do I change the email on my invoices?", "expected": "billing"},
+    {"id": 3, "text": "My card was declined but the money left my account.", "expected": "billing"},
+    {"id": 4, "text": "The app crashes when I open settings.", "expected": "bug"},
+    {"id": 5, "text": "Clicking Export does nothing.", "expected": "bug"},
+    {"id": 6, "text": "The page shows an error 500 when I log in.", "expected": "bug"},
+    {"id": 7, "text": "Do you have a student discount?", "expected": "question"},
+    {"id": 8, "text": "Can I use the app offline?", "expected": "question"},
+    {"id": 9, "text": "Which languages does the app support?", "expected": "question"},
+    {"id": 10, "text": "The app crashed while I was paying my bill.", "expected": "bug"},
+]
+
+PROMPT_A = "Classify the customer message as billing, bug or question."
+
+PROMPT_B = """Classify the customer message into exactly one category.
+billing: money, payments, invoices, refunds, prices you were charged.
+bug: something in the product is broken or behaves wrongly, even during a payment.
+question: asking how something works or what is offered, with nothing broken.
+Reply with the category word only, in lowercase, with no other text."""
+
+
+def call_model(instructions, text):
+    messages = [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": f"<message>\n{text}\n</message>"},
+    ]
+    response = client.chat.completions.create(model=MODEL, messages=messages, temperature=0)
+    return response.choices[0].message.content or ""
+
+
+def score(case, output):
+    cleaned = output.strip().lower().strip(".")
+    return cleaned == case["expected"]
+
+
+def run_eval(name, instructions):
+    passed = 0
+    for case in CASES:
+        output = call_model(instructions, case["text"])
+        if score(case, output):
+            passed += 1
+        else:
+            print(f"  FAIL case {case['id']}: expected {case['expected']}, got {output[:40]!r}")
+    rate = passed / len(CASES)
+    print(f"{name}: {passed}/{len(CASES)} passed ({rate:.0%})")
+    return rate
+
+
+try:
+    rate_a = run_eval("Prompt A", PROMPT_A)
+    rate_b = run_eval("Prompt B", PROMPT_B)
+    print(f"Change from A to B: {rate_b - rate_a:+.0%}")
+except openai.APIConnectionError:
+    print("Could not reach the model. Is Ollama running?")
+```
+
+Run it with `python eval_tickets.py`. The output has this shape. The numbers below come from a fake model used to test the script, not from `llama3.2`; yours will differ:
+
+```
+  FAIL case 1: expected billing, got 'This message is about billing.'
+  FAIL case 10: expected bug, got 'billing'
+Prompt A: 8/10 passed (80%)
+  FAIL case 10: expected bug, got 'billing'
+Prompt B: 9/10 passed (90%)
+Change from A to B: +10%
+```
+
+Walk through it from the top.
+
+- **`CASES`** is the test set: a Python list of dictionaries, one per case. Each has an `id` so you can find it in the output, the input `text`, and the `expected` label. Case 10 is there on purpose: it mentions paying, but the problem is a crash. Hard cases like this are where prompts differ.
+- **`PROMPT_A` and `PROMPT_B`** are the two versions under test. B defines each category, says how to handle the overlap, and says exactly what to reply.
+- **`call_model`** is the real version of the made-up `call_model()` other lessons use. It sends one message with the chosen instructions and returns the reply text. `temperature=0` makes answers as repeatable as the model allows, which you want when comparing.
+- **`score`** is the scorer. It **normalises** the reply first, meaning it removes differences you do not care about: spaces at the ends, capital letters, a full stop. Then it checks for an exact match. A long sentence such as "This message is about billing." still fails, because the format is part of what you are testing.
+- **`run_eval`** sends every case, counts passes, prints each failure with what came back, and prints the pass rate. `output[:40]` keeps only the first 40 characters so a long reply does not flood the screen.
+- **The bottom part** runs both prompts on the same cases with the same model and prints the difference. Only one thing changed between the runs, so the difference is about the prompt.
+
+Read the failures, not just the number. A failure where the model said "Billing" with a capital letter is a scorer problem; one where it picked the wrong category is a prompt or model problem. They need different fixes.
+
+<Callout title="New Python in this lesson">
+**f-strings.** A string with `f` in front, such as `f"{passed}/{len(CASES)} passed"`, puts the value of each expression inside `{ }` into the text. A format can follow a colon: `{rate:.0%}` shows 0.8 as `80%`, and `{rate_b - rate_a:+.0%}` adds a plus or minus sign. `!r` shows a value the way Python would write it, with quotes, so you can see stray spaces.
+
+**Chained methods.** `output.strip().lower().strip(".")` runs three steps left to right: trim spaces, make lowercase, trim full stops. Each step hands its result to the next.
+
+**Slices.** `output[:40]` means "the first 40 characters".
+</Callout>
+
+<Callout title="Ten cases is a start, not a verdict">
+With ten cases, one case changing is ten percentage points. A difference of one or two cases can be noise, especially if the model's answers vary between runs. Grow the set, and see [Is the difference real?](../../ml/is-the-difference-real/) before you trust a small gap.
+</Callout>
+
 ## A minimal harness
+
+Once the script works, split it into reusable parts so any feature can use it. Here each case keeps its input under the key `"input"`, `call_model` is any function that takes that input and returns the reply text (for example, a small function that returns `call_model(PROMPT_B, text)` from the script above), and `score` returns a number from 0 to 1. `True` counts as 1 and `False` as 0, so the `score` above works too.
 
 ```python
 import json, statistics
@@ -79,9 +196,32 @@ Run it in CI on changes to prompts or retrieval, and on a schedule against the p
 - **One-off runs.** Output varies. For important comparisons, run each case several times.
 - **Unpinned models.** If the model version can change under you, record which one produced each result.
 
+## Common mistakes
+
+- **Only easy cases.** If every case is obvious, every prompt scores 100% and the eval tells you nothing. Include the messages people argue about, like case 10.
+- **A scorer stricter or looser than you mean.** Without normalising, "Bug" fails against "bug". With a loose check such as "does the reply contain the word bug", a rambling reply that mentions every category passes. Read a few scored outputs by hand to check the scorer agrees with you.
+- **Changing two things at once.** If you edit the prompt and the test cases together, you cannot tell which one moved the score.
+- **Copying test cases into the prompt.** If case 10 becomes an example inside the prompt, it will pass, and the score no longer says anything about new messages.
+- **Looking only at the pass rate.** The failures tell you what to fix. The number only tells you how many.
+- **Forgetting what you ran.** Save the prompt version, model name and date with every result, so a later run can be compared fairly.
+
 <Callout title="Start small, but start">
 Thirty cases and a script you run before each change beats an elaborate platform you never set up. You can adopt tooling later, once you know what you need to measure.
 </Callout>
+
+## Try it
+
+1. Add five cases of your own, including at least two that could fit more than one category. Write the expected label before you run anything, then see which prompt handles them.
+2. Run the script three times in a row. Do the pass rates or the failing cases change? Then change `temperature=0` to `temperature=1` (the default in the OpenAI reference) and run three more times. What does that tell you about one-off runs?
+3. Write a third prompt, `PROMPT_C`, that tries to beat B, and add it to the bottom part. Keep the cases fixed while you work on it.
+
+## What to remember
+
+- An eval is a repeatable test: a list of cases, a scorer, and a pass rate you can compare.
+- Use the cheapest scorer that is faithful to what you care about. For a fixed label, normalise and check for an exact match.
+- Change one thing at a time, run the same cases on each version, and read the failures, not just the number.
+- Small sets give noisy numbers. Grow the set, include hard cases, and run important comparisons more than once.
+- Keep a hidden set, track critical cases separately, and record which prompt and model produced each result.
 
 ## Go deeper
 

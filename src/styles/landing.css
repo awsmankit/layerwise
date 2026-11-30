@@ -221,9 +221,12 @@
 }
 .lp-road-step {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 28rem) minmax(0, 1fr);
-  gap: 0.7rem 1.2rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.6rem 1.2rem;
   align-items: center;
+}
+.lp-road-step > .lp-card {
+  max-width: 32rem;
 }
 .lp-road-n {
   position: relative;
@@ -246,28 +249,44 @@
   font-size: 0.8rem !important;
   font-weight: 700;
 }
+/* side paths sit under their step, joined to the route line by a short dashed spur */
 .lp-road-side {
+  position: relative;
+  grid-column: 2;
+  min-width: 0;
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  padding: 0.2rem 0 0.4rem 1rem;
+  border-left: 2px dashed var(--ink-3);
+}
+.lp-road-side::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  left: calc(-2.45rem - 2px);
+  width: 2.45rem;
+  border-top: 2px dashed var(--ink-3);
 }
 .lp-road-or {
   margin: 0;
   font-family: var(--font-display);
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .lp-road-side ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   gap: 0.6rem;
+  max-width: 52rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .lp-road-branch {
   height: 100%;
-  padding: 0.6rem 0.75rem;
+  padding: 0.55rem 0.75rem;
 }
 .lp-road .lp-road-branch .lp-plate {
   width: 36px;
@@ -278,23 +297,8 @@
   font-size: 0.95rem;
 }
 .lp-road-check {
-  max-width: calc(28rem + 3.7rem);
+  max-width: calc(32rem + 3.7rem);
   margin-top: 1.2rem;
-}
-@media (max-width: 860px) {
-  .lp-road-step {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-  }
-  .lp-road-side {
-    grid-column: 2;
-    padding-left: 0.8rem;
-    border-left: 3px solid var(--line);
-  }
-}
-@media (max-width: 420px) {
-  .lp-road-side ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------- grids ---------- */

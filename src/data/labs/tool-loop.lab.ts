@@ -6,7 +6,7 @@ export const lab: Lab = {
   level: 'advanced',
   minutes: 25,
   lesson: 'rag-agents/agents-and-tool-use',
-  goal: 'An agent is a loop: the model asks for a tool, your code runs it, and the result goes back to the model. The model only proposes, so your code must check each request. Write the loop with an allow-list, an approval step for risky tools, and a step limit.',
+  goal: 'An agent is a loop: the model asks for a tool, your code runs it, and the result goes back to the model. The model only proposes, so your code must check each request. Write the loop with an allow-list, an approval step for risky tools, and a step limit. This lab uses a scripted model so it runs in your browser. To run the same loop against a real model, follow the lesson the lesson “Call a model from Python” (in Skills and first projects).',
   steps: [
     'Start the transcript with the task as a user message, then loop up to max_steps times: call the model with the transcript.',
     'If the reply has an "answer", add it to the transcript as an assistant message and stop.',

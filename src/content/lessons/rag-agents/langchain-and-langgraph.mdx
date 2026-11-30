@@ -4,12 +4,26 @@ track: rag-agents
 level: intermediate
 order: 6
 summary: What the two libraries are, how LangChain's agents sit on LangGraph's graph runtime, and how state, memory, human approval and multiple agents work. Plus when plain code is the better choice.
-updated: 2026-10-27
+updated: 2026-11-30
 sources:
   - label: "LangChain and LangGraph reach 1.0 (LangChain blog, October 2025)"
     url: https://www.langchain.com/blog/langchain-langgraph-1dot0
   - label: "LangChain overview: create_agent (LangChain docs)"
     url: https://docs.langchain.com/oss/python/langchain/overview
+  - label: "Agents: model strings or model instances, the @tool decorator (LangChain docs)"
+    url: https://docs.langchain.com/oss/python/langchain/agents
+  - label: "Models: passing a model instance to create_agent (LangChain docs)"
+    url: https://docs.langchain.com/oss/python/langchain/models
+  - label: "Install LangChain (LangChain docs; Python 3.10 or later)"
+    url: https://docs.langchain.com/oss/python/langchain/install
+  - label: "Install LangGraph (LangChain docs)"
+    url: https://docs.langchain.com/oss/python/langgraph/install
+  - label: "ChatOllama integration (LangChain docs; read 30 November 2026)"
+    url: https://docs.langchain.com/oss/python/integrations/chat/ollama
+  - label: "ChatOllama reference (model and base_url parameters)"
+    url: https://reference.langchain.com/python/integrations/langchain_ollama/ChatOllama/
+  - label: "Ollama library: llama3.2 (tools label)"
+    url: https://ollama.com/library/llama3.2
   - label: "LangGraph overview (LangChain docs)"
     url: https://docs.langchain.com/oss/python/langgraph/overview
   - label: "Graph API: state, nodes, edges (LangGraph docs)"
@@ -49,20 +63,48 @@ LangChain's agents are built on LangGraph. As of October 2026 both are at versio
 
 ## LangChain: the quick agent
 
-A tool-calling agent is a few lines. The model string is `provider:model-name`.
+A tool-calling agent is a few lines. This one runs on your own computer with the same Ollama model as [Call a model from Python](../../skills/call-a-model-from-python/), so start Ollama and `ollama pull llama3.2` first. In a virtual environment (LangChain's install page asks for Python 3.10 or later), install the three packages:
+
+```bash
+pip install -U langchain langgraph langchain-ollama
+```
+
+`langchain-ollama` is LangChain's connector for Ollama. Save this as `agent.py`:
 
 ```python
 from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_ollama import ChatOllama
 
-agent = create_agent(model="provider:model-name", tools=[get_order_status])
-agent.invoke({"messages": [{"role": "user", "content": "Where is order 1042?"}]})
+
+@tool
+def get_order_status(order_id: str) -> str:
+    """Look up the delivery status of one order by its number, for example 1042."""
+    pretend_orders = {"1042": "shipped on 28 November", "1043": "waiting for stock"}
+    return pretend_orders.get(order_id.strip("# "), "No order with that number.")
+
+
+model = ChatOllama(model="llama3.2", base_url="http://localhost:11434", temperature=0)
+agent = create_agent(model=model, tools=[get_order_status])
+
+result = agent.invoke({"messages": [{"role": "user", "content": "Where is order 1042?"}]})
+print(result["messages"][-1].content)
 ```
+
+- **`@tool`** turns a plain function into a tool. The model sees the function name, the argument types and the docstring, so write the docstring for the model. The order data is made up.
+- **`ChatOllama`** is the model. `base_url` is Ollama's own address, without the `/v1` that the `openai` package uses. `llama3.2` is marked as supporting tools in the Ollama library.
+- **`create_agent`** takes the model and the tools and runs the loop for you: the model asks for `get_order_status`, the agent runs it, sends the result back, and stops when the model answers in plain text.
+- **`result["messages"]`** is the whole conversation: your question, the model's tool request, the tool result and the final answer. The last one is what you print. If it fails with a connection error, Ollama is not running.
+
+Example output (yours will be worded differently): `Order 1042 shipped on 28 November.` Small models sometimes skip the tool and guess, so check that the answer matches the made-up data.
+
+Instead of a model object, `create_agent` also accepts a string in the form `provider:model-name` for a hosted provider. LangChain's models page shows the form and the package each provider needs.
 
 Three things come with it:
 
 - **Structured output.** Pass `response_format` and the parsed object comes back under `structured_response`. `ProviderStrategy` uses the provider's native schema support; `ToolStrategy` works through tool calling.
 - **Middleware.** Hooks around the model and tool calls. Built-in ones include `HumanInTheLoopMiddleware`, `PIIMiddleware` and `SummarizationMiddleware`.
-- **One API across providers.** Switching models is mostly a change to the model string.
+- **One API across providers.** Switching models is mostly a change to the model object or string.
 
 `create_agent` replaced the older `create_react_agent` from `langgraph.prebuilt`, which is deprecated.
 
@@ -77,24 +119,41 @@ Switch to LangGraph when you want to decide the steps yourself. Four ideas:
 
 <SupportGraph client:visible />
 
-The same graph as a sketch, following the current LangGraph docs. It is untested here, so check the docs for your version.
+The same graph in code. It needs no model, so it runs without Ollama; the nodes stand in for real lookups. Save it as `support_graph.py`.
 
 ```python
 from typing import TypedDict
-from langgraph.graph import StateGraph, START, END
+
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.types import interrupt
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+
 class State(TypedDict):
     order: str
     wants_refund: bool
     approved: bool
 
-def look_up(state): return {"order": "#1042 shipped"}
-def ask_person(state): return {"approved": interrupt("Refund this order?")}
-def reply(state): return {}
+
+def look_up(state):
+    return {"order": "#1042 shipped"}            # a real node would call your order system
+
+
+def ask_person(state):
+    return {"approved": interrupt("Refund order " + state["order"] + "?")}
+
+
+def reply(state):
+    if state.get("approved"):
+        print("Reply: your refund is on its way.")
+    else:
+        print("Reply: order", state["order"])
+    return {}
+
 
 graph = StateGraph(State)
-for fn in (look_up, ask_person, reply): graph.add_node(fn)
+for fn in (look_up, ask_person, reply):
+    graph.add_node(fn)                           # the node is named after the function
 graph.add_edge(START, "look_up")
 graph.add_conditional_edges("look_up", lambda s: s["wants_refund"], {True: "ask_person", False: "reply"})
 graph.add_edge("ask_person", "reply")
@@ -108,13 +167,16 @@ You must `compile` the graph before you can run it. That is also where the check
 
 `interrupt()` stops the run at that point. The checkpointer saves the state under a **thread id**, and your app can shut down. Later, a person decides, and you run the graph again with `Command(resume=...)` and the same thread id. The decision becomes the return value of `interrupt()`.
 
-```python
-from langgraph.types import Command
+Add these lines to the end of `support_graph.py` and run it:
 
+```python
 cfg = {"configurable": {"thread_id": "order-1042"}}
-app.invoke({"wants_refund": True}, cfg)   # runs, then pauses at interrupt()
-app.invoke(Command(resume=True), cfg)     # a person approved; same thread id
+paused = app.invoke({"wants_refund": True}, cfg)   # runs, then pauses at interrupt()
+print("Waiting for a person:", paused["__interrupt__"][0].value)
+app.invoke(Command(resume=True), cfg)              # a person approved; same thread id
 ```
+
+It prints the question `Refund order #1042 shipped?`, then, after the resume, `Reply: your refund is on its way.` While paused, the interrupt shows up under `"__interrupt__"` in the result, as the interrupts docs describe.
 
 <InterruptFlow client:visible />
 

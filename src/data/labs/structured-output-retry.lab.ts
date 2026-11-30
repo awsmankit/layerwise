@@ -6,7 +6,7 @@ export const lab: Lab = {
   level: 'intermediate',
   minutes: 15,
   lesson: 'llm/prompting-and-structured-output',
-  goal: 'A model asked for JSON sometimes returns broken or wrong JSON. Write a validator and a loop that sends the error back to the model, retries a few times, and then fails with a clear message instead of passing bad data on.',
+  goal: 'A model asked for JSON sometimes returns broken or wrong JSON. Write a validator and a loop that sends the error back to the model, retries a few times, and then fails with a clear message instead of passing bad data on. This lab uses a scripted model so it runs in your browser. To run the same loop against a real model, follow the lesson the lesson “Call a model from Python” (in Skills and first projects).',
   steps: [
     'Write validate(data): return None if the ticket is fine, or a short error message. The category must be one of billing, bug or question, and the urgency must be a whole number from 1 to 5.',
     'Write get_ticket(model, email): ask the model, parse the reply as JSON, validate it, and return the ticket if it is good.',

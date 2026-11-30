@@ -12,6 +12,8 @@ sources:
     url: https://agentskills.io/specification
   - label: "Donating Agent Skills to the Agentic AI Foundation (Anthropic, 22 October 2026)"
     url: https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation
+  - label: "Agent Skills overview: progressive disclosure and security considerations (Claude docs)"
+    url: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
   - label: "vLLM: OpenAI-compatible server"
     url: https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/
   - label: "Hugging Face Hub documentation"
@@ -95,6 +97,49 @@ A quick way to remember it: function calling is how the model asks, MCP is how a
 <Callout title="Skills and MCP servers run code" kind="cost">
 Both can run code in your environment. Install skills and MCP servers only from sources you trust, read what they do, and give each one the least access it needs. A tool that can send email or change data should ask for confirmation first.
 </Callout>
+
+## Writing and vetting a skill
+
+A skill is cheap to keep installed because the agent reads it in stages. The Agent Skills specification calls this **progressive disclosure**:
+
+| Stage | What loads | When | Size the spec suggests |
+| --- | --- | --- | --- |
+| Metadata | `name` and `description` | At startup, for every installed skill | About 100 tokens |
+| Instructions | The whole `SKILL.md` body | When the agent activates the skill | Under 5,000 tokens |
+| Resources | Files in `scripts/`, `references/`, `assets/` | Only when a task needs them | No limit given |
+
+Anthropic's docs add one detail for scripts: the agent runs them, and only their output enters its context, not their code.
+
+Writing one well comes down to keeping each stage small:
+
+- **The description does the choosing.** It must say what the skill does and when to use it, with words a matching task would contain. "Helps with PDFs" is the spec's own poor example.
+- **Keep `SKILL.md` under 500 lines**, as the spec advises. Move detail into `references/`, and link those files straight from `SKILL.md`, one level deep, not in chains.
+- **Put fixed steps in a script.** A script gives the same result every time, and its code does not fill the context.
+- **Follow the naming rules.** The `name` is up to 64 characters of lowercase letters, numbers and single hyphens, and it must match the folder name.
+
+A minimal example, the release-notes skill from later in this lesson:
+
+```markdown
+---
+name: release-notes
+description: Writes release notes in our team format from merged pull requests. Use when the user asks for release notes or a changelog entry.
+---
+
+# Release notes
+
+1. Run scripts/list_merged.py to list the pull requests merged since the last tag.
+2. Group them under Added, Changed and Fixed, using the template in assets/template.md.
+3. Read references/style.md only if the user asks for a tone change.
+```
+
+**Installing someone else's skill is installing software.** Anthropic's docs say a malicious skill "can direct Claude to call tools or run code in ways that don't match the Skill's stated purpose", and could lead to data exfiltration (data sent out to someone else) or unauthorized system access. Their checklist:
+
+- Use skills only from sources you trust, and read every file before you install one: `SKILL.md`, scripts, images and other resources.
+- Look for network calls, file access or actions that do not match what the description claims.
+- Be wary of skills that fetch from outside addresses. The fetched text can carry instructions, and the docs warn that "even trustworthy Skills can be compromised if their external dependencies change over time."
+- Take extra care where the agent has access to sensitive data or can change important systems.
+
+To that, add the habit you already use for code: pin the exact version or commit you reviewed, and review again before you update. Anthropic's donation post (22 October 2026) proposes that the Agentic AI Foundation's roadmap include security guidance for people who write and install skills; until it exists, these checks are yours to do.
 
 ## Which layer to choose
 

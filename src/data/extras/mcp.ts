@@ -45,6 +45,17 @@ export const extras_mcp: Record<string, Extra> = {
         answer: 1,
         why: 'stdio suits a tool on one person\'s machine, and its messages travel over stdout, so anything else written there breaks them. HTTP+SSE is deprecated, and Streamable HTTP is for shared services.',
       },
+      {
+        q: 'An MCP App’s page runs in a sandboxed iframe. Which protection does the sandbox not give you?',
+        options: [
+          'It stops the page reading the host’s cookies',
+          'It stops the page connecting to domains the server did not declare',
+          'It guarantees you are asked before a click in the page calls a tool that changes data',
+          'It stops the page navigating the host’s page',
+        ],
+        answer: 2,
+        why: 'The spec lets the host block or ask about calls from the page, but does not require it. Keep confirmation for changes, and enforce it on the server.',
+      },
     ],
   },
 };
