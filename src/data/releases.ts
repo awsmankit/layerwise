@@ -36,6 +36,23 @@ export const repoUrl = 'https://github.com/awsmankit/layerwise';
 
 export const releases: Release[] = [
   {
+    version: '3.2.0',
+    date: '2026-12-06',
+    title: 'AI deals and AI at work, ready to post',
+    summary: 'The News page now leads with hand-checked stories about where AI is being used and who is doing the deals, each with a post ready for LinkedIn. Press feeds bring in more deals, and version releases have their own tab.',
+    highlights: [
+      'Ready to post: ten AI deals and real uses, each with what happened, why it matters and the source’s own numbers, plus Post on LinkedIn and Copy post.',
+      'Headlines now come from company feeds and the press (TechCrunch, Crunchbase News, The Verge), sorted into Deals and funding, AI at work, and Releases and updates.',
+      'The Daily card has Post on LinkedIn: it copies the picture and opens LinkedIn with the caption filled in, so you only paste.',
+      'Run models locally explains how to read a model name such as Qwen3-4B-Instruct-2507-Q4_K_M.gguf.',
+    ],
+    tryIt: [
+      { label: 'Ready to post', href: '/pulse/' },
+      { label: 'Reading a model name', href: '/learn/local/run-models-locally/' },
+    ],
+    stats: { lessons: 193, topics: 18, labs: 24, glossary: 880 },
+  },
+  {
     version: '3.1.0',
     date: '2026-11-30',
     title: 'Hands-on lessons, a Maths path and running agents safely',

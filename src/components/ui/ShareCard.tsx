@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardForDay, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, type Card, type CardKind, type Pools } from '../../lib/daily-card';
-import { withBase } from '../../lib/url';
+import { linkedInPostUrl, withBase } from '../../lib/url';
 import { funFactFor } from '../../data/fun-facts';
 import { iconShapes } from '../../lib/track-icons';
 
@@ -321,6 +321,28 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
     }
   };
 
+  // LinkedIn cannot take a picture from a link, so: put the picture on the clipboard, open the composer with the caption filled in, and the poster pastes
+  const linkedIn = async () => {
+    if (!card) return;
+    const blob = await toBlob();
+    let copied = false;
+    try {
+      if (blob && typeof ClipboardItem === 'function') {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copied = true;
+      }
+    } catch {
+      /* falls back to a download */
+    }
+    if (!copied) await download();
+    window.open(linkedInPostUrl(card.caption), '_blank', 'noopener');
+    setNote(
+      copied
+        ? 'LinkedIn is opening with the caption filled in. Click in the post and paste (Ctrl+V, or ⌘V on a Mac) to add the picture.'
+        : 'LinkedIn is opening with the caption filled in. Add the downloaded picture with the picture button.',
+    );
+  };
+
   const copy = async (text: string, what: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -384,6 +406,9 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
           <div className="sh-actions">
             <button type="button" className="btn" onClick={download}>
               Download picture
+            </button>
+            <button type="button" className="btn" onClick={linkedIn}>
+              Post on LinkedIn
             </button>
             {canShare && (
               <button type="button" className="btn" onClick={share}>

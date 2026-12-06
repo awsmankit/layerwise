@@ -18,7 +18,7 @@ import { getLessons, formatDate } from '../lib/content';
 import headlines from '../data/headlines.json';
 
 const lessons = await getLessons();
-const latest = headlines.items.slice(0, 5);
+const latest = headlines.items.filter((h) => h.topic === 'deals' || h.topic === 'inuse').slice(0, 5);
 
 const road = roadmap();
 const pathCard = (id: keyof typeof paths) => {
@@ -201,7 +201,7 @@ const buildDay = dayIndexOf(now.getUTCFullYear(), now.getUTCMonth() + 1, now.get
   <section class="lp-section wrap" aria-labelledby="pulse-h">
     <div class="lp-head">
       <h2 id="pulse-h">News</h2>
-      <p>The latest from official sources, refreshed daily. <a href={withBase('/pulse/')}>All news</a></p>
+      <p>The latest AI deals and AI at work, refreshed daily. <a href={withBase('/pulse/')}>All news</a></p>
     </div>
     <ul class="rows">
       {

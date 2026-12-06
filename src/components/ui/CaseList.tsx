@@ -21,7 +21,7 @@ const glyphs: Record<CaseTopic, GlyphName> = {
 };
 
 /** cardStyle() gives a style attribute string; React wants an object. */
-function styleObject(css: string): CSSProperties {
+export function styleObject(css: string): CSSProperties {
   return Object.fromEntries(css.split(';').map((d) => d.split(':'))) as CSSProperties;
 }
 

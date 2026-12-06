@@ -70,6 +70,21 @@ A model is mostly a huge list of numbers called weights, stored in a file. You w
 
 Quantization is how an 8-billion-parameter model fits on a normal laptop. It costs a little quality. See [Quantization](../../serving/quantization/).
 
+## Reading a model's name
+
+Download pages show long names such as `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`. Each piece tells you something:
+
+| Piece | Meaning |
+| --- | --- |
+| `Qwen3` | The family and its generation: Qwen, version 3, from Alibaba's Qwen team. Others are Llama, Gemma, Mistral and Phi. |
+| `4B` | About 4 billion parameters. This decides most of the memory it needs. `27B` would be 27 billion. |
+| `Instruct` | Tuned to follow instructions and chat. A `Base` model only continues text. Gemma writes this as `it`. Pick the instruct version for chatting. |
+| `2507` | A release date, here July 2025 (year, then month). It separates an updated model from the first one with the same name. |
+| `Q4_K_M` | The quantization type: about 4.5 bits per weight. The [next lesson](../memory-math-for-local-models/) compares the types. |
+| `.gguf` | The file format. A Hugging Face repository with `GGUF` in its name holds files in this format. |
+
+Two more you will meet. `30B-A3B` is a mixture-of-experts model with 30 billion parameters in total but only 3 billion **a**ctive for each token: it needs the memory of a 30B model, but each token does about the work of a 3B one, so it runs much faster than a 30B model where every parameter is used. Ollama shortens names to tags such as `qwen3:4b`.
+
 ## Which size suits which memory
 
 These are rough starting points, assuming a typical 4-bit quantized model and a modest conversation length. The [next lesson](../memory-math-for-local-models/) shows the arithmetic.

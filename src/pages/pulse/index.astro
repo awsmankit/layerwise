@@ -4,21 +4,25 @@ import { withBase } from '../../lib/url';
 import { getPulse, formatDate } from '../../lib/content';
 import Headlines from '../../components/ui/Headlines.tsx';
 import headlines from '../../data/headlines.json';
-import { topics } from '../../../scripts/feed-sources.mjs';
+import { topics, quietTopics } from '../../../scripts/feed-sources.mjs';
+import StoryPicks from '../../components/ui/StoryPicks.tsx';
 
 const notes = await getPulse();
 ---
 
-<Base title="News" description="The latest from cloud providers, model labs, serving projects and security groups, refreshed daily.">
+<Base title="News" description="AI deals, AI at work and big launches, with posts ready for LinkedIn, plus daily headlines from companies and the press.">
   <div class="wrap">
     <header class="page-head">
       <h1>News</h1>
       <p>
-        The last month from official sources: cloud platforms, model labs, serving projects and security groups, plus the latest release of the tools in the lessons. The list refreshes by itself every morning
-        (last run {formatDate(new Date(headlines.generatedAt))}). Nobody here has read these yet: each is a title, a date and a link, so open the source before you rely on it. We found no official news feed for Anthropic or xAI, so for Anthropic the list shows only software releases (Claude Code and its Python SDK); read their own news pages directly.
+        Where AI is being used, who is doing the deals, and what it changes. The picks below were read and written up by hand, with a post ready for LinkedIn. Under them, the last month of headlines from company feeds and the press, refreshed every morning
+        (last run {formatDate(new Date(headlines.generatedAt))}). Headlines are not read by us: open the source before you rely on one. Version releases and small product updates are in their own tab.
       </p>
     </header>
-    <Headlines client:load items={headlines.items} topics={topics} />
+    <h2>Ready to post</h2>
+    <StoryPicks client:load />
+    <h2 style="margin-top:2.4rem">Headlines</h2>
+    <Headlines client:load items={headlines.items} topics={topics} quiet={quietTopics} />
     {
       notes.length > 0 && (
         <p style="margin-top:2.2rem">

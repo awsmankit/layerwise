@@ -64,6 +64,18 @@ export function safeLink(link, hosts) {
 /** How many days back a source's entries are shown: a month of news, three months of releases. */
 export const windowDays = (source) => source.maxAgeDays ?? (source.release ? 90 : 30);
 
+// shortcut: sorting by title words misses some stories and catches a few wrong ones; good enough for a filter tab, not for claims
+export const DEAL = /\b(partner(s|ship|ships)?|acqui(re|res|red|sition|sitions)|invests?|investment|funding|raises?|raised|valuation|series [a-h]|deals?|agreements?|alliance|joint venture|merger|buys|IPO)\b/i;
+export const IN_USE = /\b(uses|used by|helps?|helped|powers?|powering|customers?|case stud(y|ies)|deploys?|deployed|adopts?|adopted|rolls out|saves?|cuts?|transforms?|journey)\b/i;
+
+/** Which tab a headline goes in: releases first, then deals, then AI at work, else the source's own topic. */
+export function topicOf(source, title, url = '') {
+  if (source.release) return 'releases';
+  if (DEAL.test(title)) return 'deals';
+  if (IN_USE.test(title) || /\/customer-stor(y|ies)\/|\/customers?\//.test(url)) return 'inuse';
+  return source.topic;
+}
+
 const PRERELEASE = /(^|[^a-z])(rc|alpha|beta|nightly|dev|preview)\d*($|[^a-z])/i;
 
 /** Turn one source's parsed items into the entries the site keeps. */
@@ -79,7 +91,7 @@ export function pick(source, items, now = Date.now()) {
     const url = safeLink(it.link, source.hosts);
     if (!url) continue;
     const title = (source.prefix ? `${source.prefix} ${it.title}` : it.title).slice(0, 150);
-    out.push({ source: source.id, org: source.name, topic: source.topic, title, url, date: it.date });
+    out.push({ source: source.id, org: source.name, topic: topicOf(source, it.title, url), title, url, date: it.date });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, source.max);
 }

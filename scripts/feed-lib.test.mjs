@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mostFailed, parseFeed, pick, plain, safeLink, windowDays } from './feed-lib.mjs';
+import { mostFailed, parseFeed, pick, plain, safeLink, topicOf, windowDays } from './feed-lib.mjs';
 import { sources } from './feed-sources.mjs';
 
 const rss = `<rss><channel>
@@ -69,5 +69,15 @@ describe('mostFailed', () => {
   it('is true only when more than half the feeds failed', () => {
     expect(mostFailed(3, 6)).toBe(false);
     expect(mostFailed(4, 6)).toBe(true);
+  });
+
+  it('sorts headlines into deals, AI at work and releases', () => {
+    expect(topicOf(src('openai-news'), 'OpenAI and ServiceNow expand partnership across enterprise workflows')).toBe('deals');
+    expect(topicOf(src('techcrunch-ai'), 'Legal AI startup raises $80M Series B')).toBe('deals');
+    expect(topicOf(src('openai-news'), 'Retell uses OpenAI models to help power 100M monthly calls')).toBe('inuse');
+    expect(topicOf(src('openai-news'), 'Sierra completes 3 months of work in 2 days with Codex', 'https://openai.com/business/customer-stories/sierra')).toBe('inuse');
+    expect(topicOf(src('deepmind'), 'Genie 4: A new generation of world simulation')).toBe('models');
+    expect(topicOf(src('vllm'), 'vLLM v0.32.0 adds partner support')).toBe('releases');
+    expect(topicOf(src('aws-whats-new'), 'SageMaker MLflow Apps now support MLflow 3.16')).toBe('releases');
   });
 });

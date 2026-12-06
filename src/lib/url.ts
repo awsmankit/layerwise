@@ -8,3 +8,6 @@ export function withBase(path: string): string {
   if (!path.startsWith('/')) return path;
   return `${base}${path}`;
 }
+
+/** LinkedIn's post box with the text filled in. LinkedIn takes no picture from a link. */
+export const linkedInPostUrl = (text: string) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;

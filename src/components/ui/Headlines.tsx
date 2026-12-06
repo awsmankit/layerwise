@@ -11,12 +11,13 @@ const LIMIT = 30;
  * Headlines copied from official feeds, newest first, with a topic filter. These are
  * not reviewed by us: each is a title, a date, and a link to the source.
  */
-export default function Headlines({ items, topics }: { items: Headline[]; topics: Record<string, string> }) {
+export default function Headlines({ items, topics, quiet = [] }: { items: Headline[]; topics: Record<string, string>; quiet?: string[] }) {
   const [topic, setTopic] = useState<string>('all');
   const [text, setText] = useState('');
   const [all, setAll] = useState(false);
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const matching = items.filter((i) => (topic === 'all' || i.topic === topic) && words.every((w) => `${i.title} ${i.org}`.toLowerCase().includes(w)));
+  const main = items.filter((i) => !quiet.includes(i.topic));
+  const matching = items.filter((i) => (topic === 'all' ? words.length > 0 || !quiet.includes(i.topic) : i.topic === topic) && words.every((w) => `${i.title} ${i.org}`.toLowerCase().includes(w)));
   const searching = words.length > 0 || topic !== 'all';
   const shown = searching || all ? matching : matching.slice(0, LIMIT);
   const present = Object.keys(topics).filter((t) => items.some((i) => i.topic === t));
@@ -25,7 +26,7 @@ export default function Headlines({ items, topics }: { items: Headline[]; topics
     <Root>
       <div role="group" aria-label="Filter headlines by topic" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', margin: '1rem 0' }}>
         <button type="button" className="btn quiet" aria-pressed={topic === 'all'} onClick={() => setTopic('all')}>
-          All ({items.length})
+          All ({main.length})
         </button>
         {present.map((t) => (
           <button key={t} type="button" className="btn quiet" aria-pressed={topic === t} onClick={() => setTopic(t)}>
@@ -45,7 +46,7 @@ export default function Headlines({ items, topics }: { items: Headline[]; topics
         )}
       </div>
       <p role="status" className="viz-cap" style={{ margin: '0 0 0.8rem' }}>
-        {searching ? `${matching.length} of ${items.length} headlines match.` : `Showing ${shown.length} of ${items.length} headlines.`}
+        {searching ? `${matching.length} headlines match.` : `Showing ${shown.length} of ${main.length} headlines.`}
       </p>
       {shown.length === 0 && <p>No headlines match. Try one word, or clear the search.</p>}
       <ul className="rows" aria-live="polite">
