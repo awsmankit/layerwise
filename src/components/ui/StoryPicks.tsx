@@ -3,7 +3,7 @@ import { Root } from '../viz/shared';
 import { cardStyle } from '../../lib/color';
 import { cycleSwatch } from '../../lib/palette';
 import { shortDay } from '../../lib/dates';
-import { linkedInPostUrl } from '../../lib/url';
+import { linkedInPostUrl, sharesToApps } from '../../lib/url';
 import { postText, stories, storiesChecked } from '../../data/ai-stories';
 import { styleObject } from './CaseList';
 
@@ -56,7 +56,11 @@ export default function StoryPicks() {
               </p>
             </span>
             <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto' }}>
-              <a className="btn" href={linkedInPostUrl(postText(s))} target="_blank" rel="noopener noreferrer" onClick={() => setNote('LinkedIn is opening with the post filled in.')}>
+              <a className="btn" href={linkedInPostUrl(postText(s))} target="_blank" rel="noopener noreferrer" onClick={(e) => {
+                  if (!sharesToApps()) return setNote('LinkedIn is opening with the post filled in.');
+                  e.preventDefault();
+                  navigator.share({ text: postText(s) }).catch(() => {}); // a rejection means the person closed the menu
+                }}>
                 Post on LinkedIn
                 <span className="sr-only">: {s.title}</span>
               </a>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardForDay, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, type Card, type CardKind, type Pools } from '../../lib/daily-card';
-import { linkedInPostUrl, withBase } from '../../lib/url';
+import { linkedInPostUrl, sharesToApps, withBase } from '../../lib/url';
 import { funFactFor } from '../../data/fun-facts';
 import { iconShapes } from '../../lib/track-icons';
 
@@ -321,9 +321,10 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
     }
   };
 
-  // LinkedIn cannot take a picture from a link, so: put the picture on the clipboard, open the composer with the caption filled in, and the poster pastes
+  // Phones: the share menu hands LinkedIn the picture and caption. Desktop: LinkedIn cannot take a picture from a link, so put the picture on the clipboard, open the composer with the caption filled in, and the poster pastes
   const linkedIn = async () => {
     if (!card) return;
+    if (sharesToApps()) return share();
     const blob = await toBlob();
     let copied = false;
     try {

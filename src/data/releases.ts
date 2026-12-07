@@ -36,6 +36,18 @@ export const repoUrl = 'https://github.com/awsmankit/layerwise';
 
 export const releases: Release[] = [
   {
+    version: '3.2.1',
+    date: '2026-12-07',
+    title: 'Post on LinkedIn works on phones',
+    summary: 'On a phone, Post on LinkedIn now opens the share menu, so the LinkedIn app gets the post (and the Daily card picture) instead of opening on the feed.',
+    highlights: [
+      'On phones, Post on LinkedIn on the News stories opens the share menu: pick LinkedIn and the post is filled in.',
+      'On phones, the Daily card’s Post on LinkedIn sends the picture and caption through the share menu. On a computer it works as before.',
+    ],
+    tryIt: [{ label: 'Ready to post', href: '/pulse/' }],
+    stats: { lessons: 193, topics: 18, labs: 24, glossary: 880 },
+  },
+  {
     version: '3.2.0',
     date: '2026-12-06',
     title: 'AI deals and AI at work, ready to post',

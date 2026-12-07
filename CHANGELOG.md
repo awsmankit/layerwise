@@ -8,6 +8,15 @@ Versions follow [semantic versioning](https://semver.org/), read for a learning 
 - **Minor**: new lessons, labs, tools or features.
 - **Patch**: fixes and small corrections (wording, links, layout, accessibility).
 
+## [3.2.1] - 2026-12-07: Post on LinkedIn works on phones
+
+On a phone, Post on LinkedIn now opens the share menu, so the LinkedIn app gets the post (and the Daily card picture) instead of opening on the feed.
+
+- On phones, Post on LinkedIn on the News stories opens the share menu: pick LinkedIn and the post is filled in.
+- On phones, the Daily card’s Post on LinkedIn sends the picture and caption through the share menu. On a computer it works as before.
+
+**At this release:** 193 lessons in 18 topics, 24 practice labs, 880 glossary terms.
+
 ## [3.2.0] - 2026-12-06: AI deals and AI at work, ready to post
 
 The News page now leads with hand-checked stories about where AI is being used and who is doing the deals, each with a post ready for LinkedIn. Press feeds bring in more deals, and version releases have their own tab.
@@ -370,6 +379,7 @@ Animated AI engineering lessons, games and tools, covering AWS, Azure and Google
 
 **At this release:** 44 lessons in 12 topics, 0 practice labs, 79 glossary terms.
 
+[3.2.1]: https://github.com/awsmankit/layerwise/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/awsmankit/layerwise/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/awsmankit/layerwise/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/awsmankit/layerwise/compare/v2.18.0...v3.0.0
