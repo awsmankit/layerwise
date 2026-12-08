@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANGLE, CYCLE, KIND_LABEL, SOURCE, firstSentence, cardForDay, clip, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, shuffled, slotFor, type Pools } from './daily-card';
+import { CYCLE, KIND_LABEL, SOURCE, firstSentence, cardForDay, clip, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, shuffled, slotFor, type Pools } from './daily-card';
 
 const mk = (n: number, f: (i: number) => object) => Array.from({ length: n }, (_, i) => f(i));
 const pools: Pools = {
@@ -186,11 +186,9 @@ describe('cards from written interview answers', () => {
 });
 
 describe('cards to write on', () => {
-  it('gives every kind three sentence starters and ends each caption with a question before the tags', () => {
+  it('ends each caption with a question before the tags', () => {
     for (let d = 0; d < 14; d++) {
       const c = cardForDay(d, pools, URL)!;
-      expect(c.angle).toEqual(ANGLE[c.kind]);
-      expect(c.angle).toHaveLength(3);
       const lines = c.caption.trim().split('\n\n');
       expect(lines[lines.length - 1]).toMatch(/^#AI/);
       expect(lines[lines.length - 2]).toMatch(/\?$|\.$/);

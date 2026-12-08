@@ -55,8 +55,6 @@ export type Card = {
   path: string;
   /** Post text ready to paste. */
   caption: string;
-  /** Sentence starters the poster can finish in their own words (shown beside the caption, not on the picture). */
-  angle: string[];
   /** Text for a first comment (guess cards: the answer). Empty for other kinds. */
   firstComment: string;
   /** Description of the picture for the alt-text field. */
@@ -175,15 +173,6 @@ const ASK: Record<CardKind, string> = {
   interview: 'How would you answer this? Share your take below.',
 };
 
-/** Sentence starters for the poster's own words. `___` marks the blank to fill in. */
-export const ANGLE: Record<CardKind, string[]> = {
-  guess: ['I guessed ___ at first, because ___.', 'The part that surprised me was ___.', 'If you build with AI, this matters because ___.'],
-  term: ['Where I first met this term: ___.', 'For a friend new to AI, in one sentence: ___.', 'A mix-up I see people make with this: ___.'],
-  whatif: ['I expected ___, and what happened was ___.', 'The number that surprised me was ___.', 'Where this shows up in real products: ___.'],
-  remember: ['The one point I will use this week: ___.', 'What I wish I had known before learning this: ___.', 'A question this raised for me: ___.'],
-  interview: ['In my own words, I would answer: ___.', 'A follow-up an interviewer might ask: ___.', 'A mistake I made on this topic: ___.'],
-};
-
 const LETTERS = ['A', 'B', 'C'];
 
 /** Days within which the same lesson or item is not shown again, whichever kind of card it is on. */
@@ -243,11 +232,10 @@ export function itemIndexFor(dayIndex: number, pools: Pools): number {
 export function cardForDay(dayIndex: number, pools: Pools, siteUrl: string): Card | null {
   let kind = slotFor(dayIndex).kind;
   const url = (path: string) => `${siteUrl}${path}`;
-  const card = (c: Omit<Card, 'dayIndex' | 'kind' | 'label' | 'angle' | 'topic'>): Card => ({
+  const card = (c: Omit<Card, 'dayIndex' | 'kind' | 'label' | 'topic'>): Card => ({
     dayIndex,
     kind,
     label: KIND_LABEL[kind],
-    angle: ANGLE[kind],
     ...c,
     topic: trackById(c.track)?.title ?? 'AI',
   });

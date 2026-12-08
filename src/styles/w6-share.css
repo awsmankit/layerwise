@@ -24,6 +24,10 @@
 .sh-fact p { margin: 0 0 0.6rem; }
 .sh-fact-src { font-size: 0.9rem; color: var(--ink-2); }
 
+.sh-clip { max-width: var(--measure, 68ch); margin: 0 0 1.2rem; }
+.sh-clip h2 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.sh-clip-video { display: block; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; margin: 0.4rem 0 0.8rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface); }
+
 .sh-notify { max-width: var(--measure, 68ch); margin: 1.6rem 0 0; padding: 0.9rem 1.1rem 0.2rem; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--surface); }
 .sh-notify h2 { font-size: 1.05rem; margin: 0 0 0.4rem; }
 .sh-notify p { margin: 0 0 0.6rem; }

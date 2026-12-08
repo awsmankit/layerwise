@@ -36,6 +36,19 @@ export const repoUrl = 'https://github.com/awsmankit/layerwise';
 
 export const releases: Release[] = [
   {
+    version: '3.3.0',
+    date: '2026-12-08',
+    title: 'The figure of the day, as a video',
+    summary: 'The Daily card page now has the home page’s figure of the day as a short video, playing through every step, ready to download and post. The Post on LinkedIn buttons are gone: download or copy, then post it yourself.',
+    highlights: [
+      'Moving figure of the day: each home-page figure as a 13-second 4:5 video with a ready caption. Download video and Copy caption.',
+      'Post on LinkedIn is removed from the Daily card and the News stories, because it did not work reliably on phones. Download, Share, Copy caption and Copy post stay.',
+      'The “Make it yours” sentence starters are removed from the Daily card page.',
+    ],
+    tryIt: [{ label: 'Moving figure', href: '/share/' }],
+    stats: { lessons: 193, topics: 18, labs: 24, glossary: 880 },
+  },
+  {
     version: '3.2.1',
     date: '2026-12-07',
     title: 'Post on LinkedIn works on phones',

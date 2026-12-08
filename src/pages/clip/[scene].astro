@@ -1,0 +1,72 @@
+---
+/*
+ * One home-page figure in a 400 by 500 frame (4:5), for scripts/render-figure-clips.mjs to record as a video.
+ * Dev only: production builds no pages from this file.
+ */
+import Base from '../../layouts/Base.astro';
+import HeroScenes from '../../components/viz/HeroScenes.tsx';
+import HeroFlow from '../../components/viz/HeroFlow.tsx';
+import { HERO_SCENES, isStaged } from '../../lib/hero-scenes';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? HERO_SCENES.map((s) => ({ params: { scene: s.id }, props: { scene: s } })) : [];
+}
+const { scene } = Astro.props;
+---
+
+<Base title={scene.title} noindex>
+  <div class="clip">
+    <p class="clip-brand">
+      <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M2 5h18M4 11h14M7 17h8" stroke-linecap="round"></path>
+        <circle cx="11" cy="11" r="2.4" fill="currentColor" stroke="none"></circle>
+      </svg>
+      Layerwise <span class="clip-url">awsmankit.github.io/layerwise</span>
+    </p>
+    <div class="clip-fig">
+      {isStaged(scene) ? <HeroScenes client:load scene={scene} /> : <HeroFlow client:load />}
+    </div>
+  </div>
+</Base>
+
+<style is:global>
+  body > :not(main),
+  .lp-flow-tools,
+  .skip {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .clip {
+    box-sizing: border-box;
+    width: 400px;
+    height: 500px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .clip-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: 700 1.15rem var(--font-display, sans-serif);
+  }
+  .clip-brand svg {
+    width: 22px;
+    height: 22px;
+  }
+  .clip .lp-flow-compact {
+    max-width: 320px;
+  }
+  .clip-url {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.75;
+  }
+</style>

@@ -8,6 +8,16 @@ Versions follow [semantic versioning](https://semver.org/), read for a learning 
 - **Minor**: new lessons, labs, tools or features.
 - **Patch**: fixes and small corrections (wording, links, layout, accessibility).
 
+## [3.3.0] - 2026-12-08: The figure of the day, as a video
+
+The Daily card page now has the home page’s figure of the day as a short video, playing through every step, ready to download and post. The Post on LinkedIn buttons are gone: download or copy, then post it yourself.
+
+- Moving figure of the day: each home-page figure as a 13-second 4:5 video with a ready caption. Download video and Copy caption.
+- Post on LinkedIn is removed from the Daily card and the News stories, because it did not work reliably on phones. Download, Share, Copy caption and Copy post stay.
+- The “Make it yours” sentence starters are removed from the Daily card page.
+
+**At this release:** 193 lessons in 18 topics, 24 practice labs, 880 glossary terms.
+
 ## [3.2.1] - 2026-12-07: Post on LinkedIn works on phones
 
 On a phone, Post on LinkedIn now opens the share menu, so the LinkedIn app gets the post (and the Daily card picture) instead of opening on the feed.
@@ -379,6 +389,7 @@ Animated AI engineering lessons, games and tools, covering AWS, Azure and Google
 
 **At this release:** 44 lessons in 12 topics, 0 practice labs, 79 glossary terms.
 
+[3.3.0]: https://github.com/awsmankit/layerwise/compare/v3.2.1...v3.3.0
 [3.2.1]: https://github.com/awsmankit/layerwise/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/awsmankit/layerwise/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/awsmankit/layerwise/compare/v3.0.0...v3.1.0

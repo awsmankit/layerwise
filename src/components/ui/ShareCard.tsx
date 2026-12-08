@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardForDay, dayIndexFromIso, dayIndexOf, fitBullets, fitText, isoOf, type Card, type CardKind, type Pools } from '../../lib/daily-card';
-import { linkedInPostUrl, sharesToApps, withBase } from '../../lib/url';
+import { withBase } from '../../lib/url';
 import { funFactFor } from '../../data/fun-facts';
 import { iconShapes } from '../../lib/track-icons';
+import FigureClip from './FigureClip';
 
 const ACCENT: Record<CardKind, string> = { guess: '#FFC233', term: '#2ED3C0', whatif: '#FF8FB8', remember: '#C5E84A', interview: '#98A0F8' };
 const NAVY = '#120f3d';
@@ -321,29 +322,6 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
     }
   };
 
-  // Phones: the share menu hands LinkedIn the picture and caption. Desktop: LinkedIn cannot take a picture from a link, so put the picture on the clipboard, open the composer with the caption filled in, and the poster pastes
-  const linkedIn = async () => {
-    if (!card) return;
-    if (sharesToApps()) return share();
-    const blob = await toBlob();
-    let copied = false;
-    try {
-      if (blob && typeof ClipboardItem === 'function') {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        copied = true;
-      }
-    } catch {
-      /* falls back to a download */
-    }
-    if (!copied) await download();
-    window.open(linkedInPostUrl(card.caption), '_blank', 'noopener');
-    setNote(
-      copied
-        ? 'LinkedIn is opening with the caption filled in. Click in the post and paste (Ctrl+V, or ⌘V on a Mac) to add the picture.'
-        : 'LinkedIn is opening with the caption filled in. Add the downloaded picture with the picture button.',
-    );
-  };
-
   const copy = async (text: string, what: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -408,9 +386,6 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
             <button type="button" className="btn" onClick={download}>
               Download picture
             </button>
-            <button type="button" className="btn" onClick={linkedIn}>
-              Post on LinkedIn
-            </button>
             {canShare && (
               <button type="button" className="btn" onClick={share}>
                 Share
@@ -443,16 +418,11 @@ export default function ShareCard({ siteUrl, buildDay }: { siteUrl: string; buil
             </button>
           </aside>
 
+          <FigureClip day={day} siteUrl={siteUrl} />
+
           <div className="sh-text">
             <h2>Caption</h2>
             <pre className="sh-pre"><Linked text={card.caption} /></pre>
-            <h2>Make it yours</h2>
-            <p>Finish one of these in your own words and put it at the top of the caption. A post in your voice gets more replies than the card alone.</p>
-            <ul>
-              {card.angle.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
             {card.firstComment && (
               <>
                 <h2>First comment (the answer)</h2>

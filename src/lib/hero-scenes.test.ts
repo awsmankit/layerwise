@@ -116,6 +116,9 @@ describe('the scene list', () => {
       expect(existsSync(file), `${s.id} -> ${s.lesson}`).toBe(true);
     }
   });
+  it('has a recorded clip for every scene (run scripts/render-figure-clips.mjs for new ones)', () => {
+    for (const s of HERO_SCENES) expect(existsSync(fileURLToPath(new URL(`../../public/figure-clips/${s.id}.mp4`, import.meta.url))), s.id).toBe(true);
+  });
   it('links the lessons the brief asked for', () => {
     const want: Record<string, string> = {
       rag: 'rag-agents/rag-from-scratch',
